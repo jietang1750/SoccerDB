@@ -20,7 +20,7 @@ def get_mysql_connection():
 
 def get_sqlite_connection():
     """Establish connection to SQLite database."""
-    return sqlite3.connect("SoccerDB/SoccerDB.db")
+    return sqlite3.connect("/tmp/SoccerDB/SoccerDB.db")
 
 
 def fetch_data(query):

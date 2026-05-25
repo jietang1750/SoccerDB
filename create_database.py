@@ -17,7 +17,8 @@ def create_database(db_name: str = "SoccerDB", schema_file: str = "soccer_schema
         db_name: Name of the database file (without .db extension)
         schema_file: Path to the SQL schema file
     """
-    db_path = Path(db_name) / f"{db_name}.db"
+    db_path = Path("/tmp") / db_name / f"{db_name}.db"
+    print("database path:",db_path)
 
     # Read the SQL schema file
     schema_path = Path(schema_file)
@@ -28,7 +29,7 @@ def create_database(db_name: str = "SoccerDB", schema_file: str = "soccer_schema
         sql_script = f.read()
 
     # Check if database exists and delete it if so
-    db_dir = Path(db_name)
+    db_dir = db_path.parent
     if db_dir.exists():
         shutil.rmtree(db_dir)
         print(f"Deleted existing database directory: {db_dir}")
