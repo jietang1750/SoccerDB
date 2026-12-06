@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a20">
+  <title>Matchday | SoccerDB</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #14232b;
+      --muted: #66767d;
+      --line: #e3e9e7;
+      --paper: #ffffff;
+      --canvas: #f3f6f4;
+      --green: #147a54;
+      --green-dark: #0e6041;
+      --mint: #e5f4ec;
+      --amber: #fff2d9;
+      --red: #b64949;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    .topbar { background: #101a20; color: #f4f8f6; }
+    .topbar-inner, main, .footer-inner { width: min(1240px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar-inner { height: 66px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 750; letter-spacing: -.02em; }
+    .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--green); color: white; font-size: 19px; }
+    .brand small { display: block; color: #9aa9a5; font-size: 10px; font-weight: 650; letter-spacing: .13em; text-transform: uppercase; margin-top: 2px; }
+    .live-db { display: flex; align-items: center; gap: 8px; color: #bdc9c5; font-size: 12px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #6ad79b; box-shadow: 0 0 0 4px #6ad79b22; }
+    main { padding: 48px 0 68px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 9px 0 10px; font-size: clamp(34px, 5vw, 50px); line-height: 1.04; letter-spacing: -.055em; }
+    .intro { margin: 0; color: var(--muted); font-size: 15px; }
+    .filter-panel { margin-top: 28px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: 0 8px 24px #14232b08; }
+    .filter-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+    .filter-field { display: grid; gap: 7px; min-width: 205px; }
+    .filter-field label { color: #57686e; font-size: 11px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+    input[type="date"], select { height: 43px; padding: 0 12px; border: 1px solid #ccd8d3; border-radius: 9px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; }
+    select { min-width: 225px; }
+    button, .day-link { height: 43px; display: inline-flex; align-items: center; justify-content: center; padding: 0 15px; border: 1px solid #d7e0dc; border-radius: 9px; background: white; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; transition: .15s ease; }
+    button:hover, .day-link:hover { border-color: #a8beb3; background: #f7faf8; }
+    button.primary { border-color: var(--green); background: var(--green); color: white; }
+    button.primary:hover { background: var(--green-dark); }
+    .date-nav { margin-left: auto; display: flex; gap: 8px; }
+    .day-link.today { color: var(--green-dark); border-color: #c8e6d5; background: var(--mint); }
+    .error { margin: 14px 0 0; color: var(--red); font-size: 13px; }
+    .results-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 34px 0 14px; }
+    .results-head h2 { margin: 0; font-size: 23px; letter-spacing: -.035em; }
+    .results-head p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .count { padding: 8px 11px; border-radius: 999px; background: #e6eeea; color: #38564a; font-size: 12px; font-weight: 750; white-space: nowrap; }
+    .match-list { display: grid; gap: 10px; }
+    .match-card { display: block; padding: 15px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: 0 5px 16px #14232b06; color: inherit; text-decoration: none; transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+    .match-card:hover, .match-card:focus-visible { border-color: #a8c8b8; box-shadow: 0 10px 24px #14232b10; transform: translateY(-1px); outline: none; }
+    .match-card-top { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 11px; }
+    .match-date { color: #39534a; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .competition { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .match-card-top .status { margin-left: auto; }
+    .match-card-teams { display: grid; grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr); align-items: center; gap: 18px; padding: 15px 0 12px; }
+    .match-card-teams .team-cell { min-width: 0; }
+    .match-card-teams .home-team { justify-content: flex-start; }
+    .match-card-teams .away-team { justify-content: flex-start; text-align: right; }
+    .match-card-teams .team-name { font-size: 15px; }
+    .match-card-teams .score { text-align: center; font-size: 19px; font-variant-numeric: tabular-nums; font-weight: 850; white-space: nowrap; }
+    .match-card-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 10px; border-top: 1px solid #edf0ee; color: #77857f; font-size: 11px; }
+    .team-cell { display: flex; align-items: center; gap: 9px; min-width: 155px; }
+    .team-cell.away-team { flex-direction: row-reverse; justify-content: flex-start; text-align: right; }
+    .team-name { font-weight: 700; }
+    .team-mark { position: relative; display: grid; flex: 0 0 32px; place-items: center; width: 32px; height: 32px; overflow: hidden; border: 1px solid #e5ebe8; border-radius: 50%; background: #f0f5f2; color: #557166; font-size: 8px; font-weight: 800; }
+    .team-mark img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 3px; background: white; object-fit: contain; }
+    td.score { width: 90px; font-size: 14px; font-variant-numeric: tabular-nums; font-weight: 850; white-space: nowrap; }
+    td.venue { min-width: 145px; color: #52635c; }
+    td.attendance { min-width: 100px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .status { display: inline-flex; padding: 5px 8px; border-radius: 999px; background: #edf1ef; color: #596861; font-size: 10px; font-weight: 750; white-space: nowrap; }
+    .status.live { background: var(--amber); color: #8b5b00; }
+    .status.finished { background: var(--mint); color: #196747; }
+    .empty-state { display: grid; justify-items: center; padding: 72px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); text-align: center; }
+    .empty-ball { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 15px; background: var(--mint); font-size: 22px; }
+    .empty-state h2 { margin: 17px 0 6px; font-size: 19px; }
+    .empty-state p { margin: 0; color: var(--muted); font-size: 13px; }
+    footer { border-top: 1px solid var(--line); color: #7a8882; font-size: 11px; }
+    .footer-inner { padding: 18px 0 24px; display: flex; justify-content: space-between; gap: 12px; }
+    @media (max-width: 760px) {
+      .topbar-inner, main, .footer-inner { width: min(100% - 28px, 1240px); }
+      main { padding-top: 36px; }
+      .filter-field { flex: 1 1 100%; }
+      input[type="date"], select { width: 100%; }
+      .date-nav { width: 100%; margin: 4px 0 0; }
+      .date-nav .day-link { flex: 1; }
+      .results-head { align-items: center; }
+      .footer-inner { flex-direction: column; }
+      .live-db { font-size: 0; }
+      .live-dot { font-size: initial; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">⚽</span><span>SoccerDB<small>Matchday</small></span></div>
+      <div class="live-db"><span class="live-dot" aria-hidden="true"></span> Live from your local database</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow">The fixture list</div>
+    <h1>Matches, date by date.</h1>
+    <p class="intro">Browse every match stored in SoccerDB. Choose a date and league to narrow the list.</p>
+
+    <section class="filter-panel" aria-label="Choose match date and league">
+      <form class="filter-form" action="/" method="get">
+        <div class="filter-field">
+          <label for="match-date">Match date</label>
+          <input id="match-date" name="date" type="date" value="$selected_date" required>
+        </div>
+        <div class="filter-field">
+          <label for="league-filter">League</label>
+          <select id="league-filter" name="league">$league_options</select>
+        </div>
+        <button class="primary" type="submit">Show matches</button>
+        <nav class="date-nav" aria-label="Change date">
+          <a class="day-link" href="/?date=$previous_date&amp;league=$selected_league" aria-label="Previous day">← Previous</a>
+          <a class="day-link today" href="/?date=$today_date&amp;league=$selected_league">Today</a>
+          <a class="day-link" href="/?date=$next_date&amp;league=$selected_league" aria-label="Next day">Next →</a>
+        </nav>
+      </form>
+      $error_html
+    </section>
+
+    <section aria-live="polite">
+      <div class="results-head">
+        <div><h2>$date_label</h2><p>Match date and time · all competitions</p></div>
+        <span class="count">$match_count matches</span>
+      </div>
+      <div class="match-list">$match_rows</div>
+    </section>
+  </main>
+
+  <footer><div class="footer-inner"><span>SoccerDB Matchday</span><span>Match data is read directly from SoccerDB.db</span></div></footer>
+</body>
+</html>

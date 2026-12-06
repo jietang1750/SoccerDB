@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a20">
+  <title>$home_title vs $away_title | SoccerDB</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #14232b;
+      --muted: #66767d;
+      --line: #e3e9e7;
+      --paper: #ffffff;
+      --canvas: #f3f6f4;
+      --green: #147a54;
+      --green-dark: #0e6041;
+      --mint: #e5f4ec;
+      --amber: #fff2d9;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    .topbar { background: #101a20; color: #f4f8f6; }
+    .topbar-inner, main, .footer-inner { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar-inner { height: 66px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; font-weight: 750; letter-spacing: -.02em; }
+    .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--green); color: white; font-size: 19px; }
+    .brand small { display: block; color: #9aa9a5; font-size: 10px; font-weight: 650; letter-spacing: .13em; text-transform: uppercase; margin-top: 2px; }
+    main { padding: 34px 0 68px; }
+    .back-link { display: inline-flex; align-items: center; gap: 8px; color: var(--green-dark); font-size: 13px; font-weight: 750; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    .match-hero { margin-top: 19px; padding: 28px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 8px 24px #14232b08; }
+    .match-league { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .15em; text-align: center; text-transform: uppercase; }
+    .match-date { margin-top: 7px; color: var(--muted); font-size: 13px; text-align: center; }
+    .scoreline { display: grid; grid-template-columns: minmax(0, 1fr) 130px minmax(0, 1fr); align-items: center; gap: 18px; margin: 26px auto 0; max-width: 850px; }
+    .scoreline .team-cell { display: flex; align-items: center; justify-content: center; gap: 13px; }
+    .scoreline .team-cell.away-team { flex-direction: row-reverse; justify-content: flex-start; text-align: right; }
+    .scoreline .team-name { font-size: clamp(17px, 2.6vw, 23px); }
+    .team-mark { position: relative; display: grid; flex: 0 0 42px; place-items: center; width: 42px; height: 42px; overflow: hidden; border: 1px solid #e5ebe8; border-radius: 50%; background: #f0f5f2; color: #557166; font-size: 9px; font-weight: 800; }
+    .team-mark img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px; background: white; object-fit: contain; }
+    .hero-score { text-align: center; font-size: 30px; font-variant-numeric: tabular-nums; font-weight: 900; letter-spacing: -.04em; white-space: nowrap; }
+    .goal-details { display: grid; grid-template-columns: minmax(0, 1fr) 130px minmax(0, 1fr); gap: 18px; max-width: 850px; margin: 12px auto 0; }
+    .goal-details ul { display: grid; align-content: start; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .goal-details li { display: flex; justify-content: space-between; gap: 8px; color: #475a51; font-size: 11px; line-height: 1.4; }
+    .goal-details time { color: var(--green-dark); font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
+    .goal-details .away-goals { text-align: right; }
+    .match-status { display: flex; justify-content: center; margin-top: 18px; }
+    .status { display: inline-flex; padding: 6px 10px; border-radius: 999px; background: #edf1ef; color: #596861; font-size: 11px; font-weight: 750; }
+    .status.live { background: var(--amber); color: #8b5b00; }
+    .status.finished { background: var(--mint); color: #196747; }
+    .match-facts { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .fact { padding: 9px 12px; border: 1px solid #e8eeeb; border-radius: 9px; color: #52635c; font-size: 12px; }
+    .fact strong { color: var(--ink); }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 36px 0 14px; }
+    .section-heading h2 { margin: 0; font-size: 22px; letter-spacing: -.035em; }
+    .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .squad-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .squad-panel { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: 0 6px 18px #14232b06; }
+    .squad-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-bottom: 1px solid #edf0ee; }
+    .squad-heading .team-name { font-size: 14px; }
+    .formation { padding: 6px 8px; border-radius: 7px; background: var(--mint); color: var(--green-dark); font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .player-list-head, .player-row { display: grid; grid-template-columns: 35px minmax(100px, 1.2fr) minmax(70px, .7fr) 76px minmax(70px, .7fr); align-items: center; gap: 8px; }
+    .player-list-head { padding: 10px 14px; background: #f7f9f8; color: #829089; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .player-row { min-height: 41px; padding: 8px 14px; border-top: 1px solid #f0f3f1; font-size: 11px; }
+    .jersey { color: #63756b; font-size: 10px; font-variant-numeric: tabular-nums; font-weight: 750; }
+    .player-name { font-weight: 700; }
+    .player-position, .player-note { color: #839089; font-size: 10px; }
+    .player-role { padding: 4px 6px; border-radius: 6px; font-size: 9px; font-weight: 750; text-align: center; }
+    .player-role.starter { background: var(--mint); color: var(--green-dark); }
+    .player-role.substitute { background: #f0f2f1; color: #627168; }
+    .detail-empty { padding: 18px; color: var(--muted); font-size: 12px; }
+    .team-stats-table { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: 0 6px 18px #14232b06; }
+    .team-stat-head, .team-stat-row { display: grid; grid-template-columns: minmax(120px, 1.15fr) repeat(2, minmax(0, 1fr)); align-items: center; gap: 12px; }
+    .team-stat-head { min-height: 58px; padding: 10px 16px; background: #f7f9f8; color: #718078; font-size: 10px; font-weight: 800; }
+    .team-stat-head .team-cell { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+    .team-stat-head .team-cell.away-team { flex-direction: row-reverse; justify-content: flex-start; text-align: right; }
+    .team-stat-head .team-name { font-size: 11px; }
+    .team-stat-head .team-mark { flex-basis: 28px; width: 28px; height: 28px; }
+    .team-stat-row { min-height: 39px; padding: 8px 16px; border-top: 1px solid #edf0ee; font-size: 12px; }
+    .team-stat-row > span { color: #607168; }
+    .team-stat-row > strong { text-align: center; font-variant-numeric: tabular-nums; }
+    .timeline-panel { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: 0 6px 18px #14232b06; }
+    .timeline-item { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 15px 18px; border-top: 1px solid #edf0ee; }
+    .timeline-item:first-child { border-top: 0; }
+    .timeline-item time { padding-top: 2px; color: var(--green-dark); font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 800; }
+    .timeline-copy p, .commentary-item p { margin: 5px 0 0; color: #405149; font-size: 13px; line-height: 1.55; }
+    .timeline-title { font-size: 13px; font-weight: 800; }
+    .timeline-detail { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .event-tag { display: inline-block; margin-left: 5px; padding: 3px 6px; border-radius: 5px; background: #eef1ef; color: #596861; font-size: 9px; font-weight: 800; vertical-align: 1px; }
+    .event-tag.scoring { background: var(--mint); color: var(--green-dark); }
+    .timeline-empty { margin: 0; padding: 18px; color: var(--muted); font-size: 12px; }
+    .commentary-list { max-height: 620px; overflow: auto; }
+    footer { border-top: 1px solid var(--line); color: #7a8882; font-size: 11px; }
+    .footer-inner { padding: 18px 0 24px; display: flex; justify-content: space-between; gap: 12px; }
+    @media (max-width: 760px) {
+      .topbar-inner, main, .footer-inner { width: min(100% - 28px, 1160px); }
+      .match-hero { padding: 20px 14px; }
+      .scoreline { grid-template-columns: minmax(0, 1fr) 78px minmax(0, 1fr); gap: 7px; }
+      .scoreline .team-cell { flex-direction: column; gap: 7px; text-align: center; }
+      .scoreline .team-cell.away-team { flex-direction: column-reverse; align-items: flex-end; text-align: right; }
+      .scoreline .team-name { font-size: 13px; }
+      .hero-score { font-size: 23px; }
+      .goal-details { grid-template-columns: minmax(0, 1fr) 78px minmax(0, 1fr); gap: 7px; }
+      .goal-details li { font-size: 10px; }
+      .squad-grid { grid-template-columns: 1fr; }
+      .team-stat-head, .team-stat-row { grid-template-columns: minmax(92px, 1fr) repeat(2, minmax(0, .9fr)); gap: 6px; padding-left: 10px; padding-right: 10px; }
+      .team-stat-head .team-name { font-size: 10px; }
+      .team-stat-head .team-mark { flex-basis: 24px; width: 24px; height: 24px; }
+      .footer-inner { flex-direction: column; }
+    }
+    @media (max-width: 460px) {
+      .player-list-head, .player-row { grid-template-columns: 28px minmax(85px, 1fr) minmax(55px, .6fr) 70px; }
+      .player-list-head span:last-child, .player-note { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="$back_url"><span class="brand-mark" aria-hidden="true">⚽</span><span>SoccerDB<small>Matchday</small></span></a>
+      <span>Match centre</span>
+    </div>
+  </header>
+  <main>
+    <a class="back-link" href="$back_url">← Back to matches</a>
+    <section class="match-hero">
+      <div class="match-league">$league_name</div>
+      <div class="match-date">$date_time</div>
+      <div class="scoreline">
+        $home_team
+        <div class="hero-score">$score</div>
+        $away_team
+      </div>
+      $goal_details
+      <div class="match-status"><span class="status $status_tone">$status</span></div>
+      <div class="match-facts">
+        <div class="fact">Venue: <strong>$venue</strong></div>
+        <div class="fact">Attendance: <strong>$attendance</strong></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading"><div><h2>Team stats</h2><p>Match statistics for both teams</p></div></div>
+      $team_stats_content
+    </section>
+
+    <section>
+      <div class="section-heading"><div><h2>Match lineup</h2><p>Starting players, substitutes, and recorded changes</p></div></div>
+      <div class="squad-grid">$lineup_content</div>
+    </section>
+
+    <section>
+      <div class="section-heading"><div><h2>Key events</h2><p>Goals and other recorded match events</p></div></div>
+      <div class="timeline-panel">$key_events_content</div>
+    </section>
+
+    <section>
+      <div class="section-heading"><div><h2>Commentary</h2><p>Match commentary in recorded order</p></div></div>
+      <div class="timeline-panel">$commentary_content</div>
+    </section>
+
+  </main>
+  <footer><div class="footer-inner"><span>SoccerDB Matchday</span><span>Match data is read directly from SoccerDB.db</span></div></footer>
+</body>
+</html>
