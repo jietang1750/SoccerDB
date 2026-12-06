@@ -5,10 +5,13 @@ Only fetches data from the last 4 weeks based on updateDateTime.
 Uses updateId to determine which records to fetch.
 """
 
+import argparse
 import sqlite3
 import mysql.connector
 from datetime import datetime, timedelta
+import os
 from pathlib import Path
+import tempfile
 
 
 def get_mysql_connection():
@@ -19,9 +22,10 @@ def get_mysql_connection():
     )
 
 
-def get_sqlite_connection():
+def get_sqlite_connection(db_path=None):
     """Establish connection to SQLite database."""
-    db_path = Path(__file__).resolve().parent / "SoccerDB" / "SoccerDB.db"
+    if db_path is None:
+        db_path = Path(__file__).resolve().parent / "SoccerDB" / "SoccerDB.db"
     conn = sqlite3.connect(db_path)
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
@@ -34,7 +38,7 @@ def get_date_threshold():
     return four_weeks_ago.strftime("%Y-%m-%d %H:%M:%S")
 
 
-def get_min_update_id(sql_query):
+def get_min_update_id(sql_query, db_path=None):
     """
     Get the minimum updateId for a table where the corresponding update time is closest to the cutoff date.
 
@@ -45,12 +49,14 @@ def get_min_update_id(sql_query):
         The updateId with the updateDateTime closest to (but not before) the cutoff date, or None if no data found
         (meaning all data in the table is already up to date)
     """
-    conn = get_sqlite_connection()
-    cursor = conn.cursor()
-    cursor.execute(sql_query)
-    result = cursor.fetchone()
-    cursor.close()
-    conn.close()
+    conn = get_sqlite_connection(db_path)
+    try:
+        cursor = conn.cursor()
+        cursor.execute(sql_query)
+        result = cursor.fetchone()
+        cursor.close()
+    finally:
+        conn.close()
     return result[0] if result else None
 
 
@@ -73,7 +79,7 @@ def fetch_recent_data(query):
     return data
 
 
-def upsert_data(table_name, data, columns=None):
+def upsert_data(table_name, data, columns=None, db_path=None):
     """
     Insert or update data in SQLite database.
 
@@ -82,44 +88,46 @@ def upsert_data(table_name, data, columns=None):
         data: List of dictionaries containing records
         columns: Optional list of column names (defaults to dict keys)
     """
-    conn = get_sqlite_connection()
+    conn = get_sqlite_connection(db_path)
     cursor = conn.cursor()
+    try:
+        if not data:
+            return
 
-    if not data:
-        conn.close()
-        return
+        if columns is None:
+            columns = list(data[0].keys())
 
-    if columns is None:
-        columns = list(data[0].keys())
+        column_names = ", ".join(f'"{col}"' for col in columns)
+        values_template = ", ".join(["?"] * len(columns))
+        table_info = cursor.execute(f'PRAGMA table_info("{table_name}")').fetchall()
+        primary_key = [row[1] for row in sorted(table_info, key=lambda row: row[5]) if row[5]]
+        if not primary_key or not set(primary_key).issubset(columns):
+            raise ValueError(f"Upsert columns for {table_name} must include its primary key")
 
-    column_names = ", ".join(f'"{col}"' for col in columns)
-    values_template = ", ".join(["?"] * len(columns))
-    table_info = cursor.execute(f'PRAGMA table_info("{table_name}")').fetchall()
-    primary_key = [row[1] for row in sorted(table_info, key=lambda row: row[5]) if row[5]]
-    if not primary_key or not set(primary_key).issubset(columns):
-        conn.close()
-        raise ValueError(f"Upsert columns for {table_name} must include its primary key")
-
-    conflict_target = ", ".join(f'"{col}"' for col in primary_key)
-    update_columns = [col for col in columns if col not in primary_key]
-    if update_columns:
-        conflict_action = "DO UPDATE SET " + ", ".join(
-            f'"{col}" = excluded."{col}"' for col in update_columns
+        conflict_target = ", ".join(f'"{col}"' for col in primary_key)
+        update_columns = [col for col in columns if col not in primary_key]
+        if update_columns:
+            conflict_action = "DO UPDATE SET " + ", ".join(
+                f'"{col}" = excluded."{col}"' for col in update_columns
+            )
+        else:
+            conflict_action = "DO NOTHING"
+        insert_sql = (
+            f'INSERT INTO "{table_name}" ({column_names}) VALUES ({values_template}) '
+            f'ON CONFLICT ({conflict_target}) {conflict_action}'
         )
-    else:
-        conflict_action = "DO NOTHING"
-    insert_sql = (
-        f'INSERT INTO "{table_name}" ({column_names}) VALUES ({values_template}) '
-        f'ON CONFLICT ({conflict_target}) {conflict_action}'
-    )
 
-    for row in data:
-        values = [row.get(col) for col in columns]
-        cursor.execute(insert_sql, values)
+        for row in data:
+            values = [row.get(col) for col in columns]
+            cursor.execute(insert_sql, values)
 
-    conn.commit()
-    cursor.close()
-    conn.close()
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cursor.close()
+        conn.close()
 
 
 # Configuration for each table to be updated
@@ -145,8 +153,8 @@ TABLES = [
     {
         "name": "SeasonInfo",
         "min_id_query": "SELECT a.updateId as UpdateId, 'SeasonInfo' as TableName, u.updateDateTime FROM SeasonInfo a JOIN UpdateId u ON u.updateId = a.updateId WHERE u.updateDateTime >= '{date_threshold}' GROUP BY a.updateId ORDER BY a.updateId ASC LIMIT 1",
-        "fetch_query": "SELECT s.typeId AS seasonTypeId, s.year, s.seasonName, s.seasonSlug as seasonNameSlug, s.leagueId, s.matches as totalMatches, s.isInternational, st.updateId FROM excel4soccer.SeasonTypeLeagueId s JOIN SeasonType st ON st.typeId = s.typeId WHERE st.updateId > {min_update_id}",
-        "columns": ["seasonTypeId", "year", "seasonName", "seasonNameSlug", "leagueId", "totalMatches", "isInternational", "updateId"],
+        "fetch_query": "SELECT s.typeId AS seasonTypeId, s.year, s.seasonName, s.seasonSlug as seasonNameSlug, s.leagueId, s.matches as totalMatches, s.teams as totalTeams, s.isInternational, s.countryId, st.updateId FROM excel4soccer.SeasonTypeLeagueId s JOIN SeasonType st ON st.typeId = s.typeId",
+        "columns": ["seasonTypeId", "year", "seasonName", "seasonNameSlug", "leagueId", "totalMatches", "totalTeams", "isInternational", "countryId", "updateId"],
     },
     {
         "name": "StatusType",
@@ -241,8 +249,87 @@ TABLES = [
 ]
 
 
+def publish_staging_database(staging_path, database_path):
+    """Publish a completed staging database to the active database path."""
+    staging_path = Path(staging_path)
+    database_path = Path(database_path)
+    sidecars = [Path(f"{database_path}{suffix}") for suffix in ("-wal", "-shm", "-journal")]
+    if any(path.exists() for path in sidecars):
+        raise RuntimeError(
+            "Cannot safely replace the active database while SQLite sidecar files exist. "
+            f"The completed staging database is retained at: {staging_path}"
+        )
+    database_mode = database_path.stat().st_mode & 0o777
+    os.chmod(staging_path, database_mode)
+    try:
+        os.replace(staging_path, database_path)
+    except PermissionError as exc:
+        raise RuntimeError(
+            "Windows could not replace SoccerDB.db because the database or staging file "
+            "is open in another program. Close programs using either file, then run "
+            f"update_tables_recent.py --publish-staging \"{staging_path}\""
+        ) from exc
+    print(f"Recent database update completed: {database_path}")
+
+
 def main():
-    """Main function to update tables with recent data."""
+    """Stage recent updates and publish them only after a successful load."""
+    project_dir = Path(__file__).resolve().parent
+    database_path = project_dir / "SoccerDB" / "SoccerDB.db"
+    parser = argparse.ArgumentParser(description="Stage and apply recent SoccerDB updates")
+    parser.add_argument(
+        "--publish-staging",
+        type=Path,
+        help="publish an already-completed staging database without fetching again",
+    )
+    args = parser.parse_args()
+    if args.publish_staging:
+        publish_staging_database(args.publish_staging, database_path)
+        return
+
+    database_path.parent.mkdir(parents=True, exist_ok=True)
+    if not database_path.exists():
+        raise FileNotFoundError(f"SoccerDB database not found: {database_path}")
+
+    with tempfile.NamedTemporaryFile(
+        prefix=".SoccerDB-recent-", suffix=".staging.db", dir=database_path.parent, delete=False
+    ) as staging_file:
+        staging_path = Path(staging_file.name)
+
+    keep_staging = False
+    try:
+        source = sqlite3.connect(database_path)
+        staging = sqlite3.connect(staging_path)
+        try:
+            source.backup(staging)
+        finally:
+            staging.close()
+            source.close()
+
+        _update_staging_database(staging_path)
+        print("Successfully loaded data into staging database.  Now transfer data into SoccerDB.")
+
+        try:
+            publish_staging_database(staging_path, database_path)
+        except Exception:
+            keep_staging = staging_path.exists()
+            raise
+    finally:
+        if not keep_staging:
+            for path in (
+                staging_path,
+                Path(f"{staging_path}-journal"),
+                Path(f"{staging_path}-wal"),
+                Path(f"{staging_path}-shm"),
+            ):
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError as cleanup_error:
+                    print(f"Could not remove temporary staging file {path}: {cleanup_error}")
+
+
+def _update_staging_database(staging_path):
+    """Apply recent MySQL updates to the staging database."""
     today = datetime.now()
     four_weeks_ago = today - timedelta(weeks=4)
     date_threshold = four_weeks_ago.strftime("%Y-%m-%d %H:%M:%S")
@@ -253,7 +340,8 @@ def main():
 
     # Get the updateId with updateDateTime closest to cutoff date for UpdateId table
     current_min_update_id = get_min_update_id(
-        f"SELECT MIN(updateId) FROM UpdateId WHERE updateDateTime >= '{date_threshold}'"
+        f"SELECT MIN(updateId) FROM UpdateId WHERE updateDateTime >= '{date_threshold}'",
+        db_path=staging_path,
     )
     if current_min_update_id is None:
         current_min_update_id = 0
@@ -266,10 +354,17 @@ def main():
 
         if table["min_id_query"]:
             min_id_query = table["min_id_query"].format(date_threshold=date_threshold)
-            min_update_id = get_min_update_id(min_id_query)
+            min_update_id = get_min_update_id(min_id_query, db_path=staging_path)
             if min_update_id is None:
-                print(f"No {table['name']} records found in date range")
-                continue
+                min_update_id = current_min_update_id - 1
+                print(
+                    f"No recent {table['name']} rows in SQLite; using updateId "
+                    f"{min_update_id} as the inclusive fetch boundary"
+                )
+            else:
+                # Include the earliest update batch represented in SQLite; a strict `>`
+                # would skip other rows from that same batch that may be missing locally.
+                min_update_id -= 1
         else:
             min_update_id = current_min_update_id
 
@@ -280,13 +375,13 @@ def main():
         data = fetch_recent_data(query)
 
         if data:
-            upsert_data(table["name"], data, table["columns"])
-            print(f"Updated {len(data)} records into SoccerDB.{table['name']}")
+            upsert_data(table["name"], data, table["columns"], db_path=staging_path)
+            print(f"Fetched and imported {len(data)} records into {table['name']} of the staging database")
         else:
             print(f"No new {table['name']} records found")
 
     print("\n" + "=" * 60)
-    print("Recent data update completed!")
+    print("Recent data loaded into staging database.")
     print("=" * 60)
 
 

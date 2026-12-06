@@ -33,18 +33,20 @@
     .match-hero { margin-top: 19px; padding: 28px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 8px 24px #14232b08; }
     .match-league { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .15em; text-align: center; text-transform: uppercase; }
     .match-date { margin-top: 7px; color: var(--muted); font-size: 13px; text-align: center; }
-    .scoreline { display: grid; grid-template-columns: minmax(0, 1fr) 130px minmax(0, 1fr); align-items: center; gap: 18px; margin: 26px auto 0; max-width: 850px; }
-    .scoreline .team-cell { display: flex; align-items: center; justify-content: center; gap: 13px; }
-    .scoreline .team-cell.away-team { flex-direction: row-reverse; justify-content: flex-start; text-align: right; }
+    .scoreline { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; margin: 26px auto 0; max-width: 850px; }
+    .scoreline .team-cell { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .scoreline .team-cell.home-team { flex-direction: row-reverse; justify-content: flex-start; text-align: right; }
+    .scoreline .team-cell.away-team { flex-direction: row; justify-content: flex-start; text-align: left; }
     .scoreline .team-name { font-size: clamp(17px, 2.6vw, 23px); }
     .team-mark { position: relative; display: grid; flex: 0 0 42px; place-items: center; width: 42px; height: 42px; overflow: hidden; border: 1px solid #e5ebe8; border-radius: 50%; background: #f0f5f2; color: #557166; font-size: 9px; font-weight: 800; }
     .team-mark img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px; background: white; object-fit: contain; }
     .hero-score { text-align: center; font-size: 30px; font-variant-numeric: tabular-nums; font-weight: 900; letter-spacing: -.04em; white-space: nowrap; }
     .goal-details { display: grid; grid-template-columns: minmax(0, 1fr) 130px minmax(0, 1fr); gap: 18px; max-width: 850px; margin: 12px auto 0; }
     .goal-details ul { display: grid; align-content: start; gap: 4px; margin: 0; padding: 0; list-style: none; }
-    .goal-details li { display: flex; justify-content: space-between; gap: 8px; color: #475a51; font-size: 11px; line-height: 1.4; }
+    .goal-details li { display: flex; justify-content: flex-start; gap: 8px; color: #475a51; font-size: 11px; line-height: 1.4; }
+    .goal-details .home-goals li { justify-content: flex-end; }
     .goal-details time { color: var(--green-dark); font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
-    .goal-details .away-goals { text-align: right; }
+    .goal-details .away-goals { text-align: left; }
     .match-status { display: flex; justify-content: center; margin-top: 18px; }
     .status { display: inline-flex; padding: 6px 10px; border-radius: 999px; background: #edf1ef; color: #596861; font-size: 11px; font-weight: 750; }
     .status.live { background: var(--amber); color: #8b5b00; }
@@ -55,10 +57,28 @@
     .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 36px 0 14px; }
     .section-heading h2 { margin: 0; font-size: 22px; letter-spacing: -.035em; }
     .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .match-tabs { display: flex; gap: 5px; margin-top: 36px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: #eaf0ed; }
+    .match-tab { flex: 1; min-height: 42px; padding: 9px 14px; border: 0; border-radius: 8px; background: transparent; color: #5c6d65; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }
+    .match-tab[aria-selected="true"] { background: var(--paper); color: var(--green-dark); box-shadow: 0 2px 7px #14232b12; }
+    .match-tab:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .tab-panel { margin-top: 14px; }
+    .tab-panel[hidden] { display: none; }
+    .standings-update { margin: 0 0 10px; color: var(--muted); font-size: 12px; text-align: right; }
+    .league-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: 0 6px 18px #14232b06; }
+    .league-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .league-table th, .league-table td { padding: 11px 12px; border-top: 1px solid #edf0ee; text-align: right; white-space: nowrap; }
+    .league-table thead th { border-top: 0; background: #f7f9f8; color: #718078; font-size: 10px; font-weight: 800; }
+    .league-table th[scope="row"] { min-width: 150px; color: var(--ink); text-align: left; }
+    .league-table .league-position { color: var(--green-dark); font-weight: 800; }
+    .league-table .team-cell { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; min-width: 160px; gap: 8px; }
+    .league-table .team-mark { display: grid; flex: 0 0 28px; width: 28px; height: 28px; font-size: 7px; }
+    .league-table .team-name { font-size: 12px; }
     .squad-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .squad-panel { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: 0 6px 18px #14232b06; }
     .squad-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-bottom: 1px solid #edf0ee; }
-    .squad-heading .team-name { font-size: 14px; }
+    .squad-heading .team-cell { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; min-width: 0; gap: 10px; }
+    .squad-heading .team-mark { flex: 0 0 36px; width: 36px; height: 36px; }
+    .squad-heading .team-name { font-size: 18px; font-weight: 800; line-height: 1.2; }
     .formation { padding: 6px 8px; border-radius: 7px; background: var(--mint); color: var(--green-dark); font-size: 11px; font-weight: 800; white-space: nowrap; }
     .player-list-head, .player-row { display: grid; grid-template-columns: 35px minmax(100px, 1.2fr) minmax(70px, .7fr) 76px minmax(70px, .7fr); align-items: center; gap: 8px; }
     .player-list-head { padding: 10px 14px; background: #f7f9f8; color: #829089; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
@@ -73,10 +93,13 @@
     .team-stats-table { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: 0 6px 18px #14232b06; }
     .team-stat-head, .team-stat-row { display: grid; grid-template-columns: minmax(120px, 1.15fr) repeat(2, minmax(0, 1fr)); align-items: center; gap: 12px; }
     .team-stat-head { min-height: 58px; padding: 10px 16px; background: #f7f9f8; color: #718078; font-size: 10px; font-weight: 800; }
+    .team-stat-head > span:first-child { color: var(--ink); font-size: 16px; }
     .team-stat-head .team-cell { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
     .team-stat-head .team-cell.away-team { flex-direction: row-reverse; justify-content: flex-start; text-align: right; }
-    .team-stat-head .team-name { font-size: 11px; }
-    .team-stat-head .team-mark { flex-basis: 28px; width: 28px; height: 28px; }
+    .team-stats-table .team-stat-head .team-cell,
+    .team-stats-table .team-stat-head .team-cell.away-team { flex-direction: row; justify-content: center; text-align: left; }
+    .team-stat-head .team-name { color: var(--ink); font-size: 16px; font-weight: 800; line-height: 1.2; }
+    .team-stat-head .team-mark { flex: 0 0 32px; width: 32px; height: 32px; }
     .team-stat-row { min-height: 39px; padding: 8px 16px; border-top: 1px solid #edf0ee; font-size: 12px; }
     .team-stat-row > span { color: #607168; }
     .team-stat-row > strong { text-align: center; font-variant-numeric: tabular-nums; }
@@ -96,17 +119,20 @@
     @media (max-width: 760px) {
       .topbar-inner, main, .footer-inner { width: min(100% - 28px, 1160px); }
       .match-hero { padding: 20px 14px; }
-      .scoreline { grid-template-columns: minmax(0, 1fr) 78px minmax(0, 1fr); gap: 7px; }
-      .scoreline .team-cell { flex-direction: column; gap: 7px; text-align: center; }
-      .scoreline .team-cell.away-team { flex-direction: column-reverse; align-items: flex-end; text-align: right; }
-      .scoreline .team-name { font-size: 13px; }
+      .scoreline { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 7px; }
+      .scoreline .team-cell { flex-direction: row; gap: 5px; min-width: 0; }
+      .scoreline .team-cell.home-team { flex-direction: row-reverse; justify-content: flex-start; text-align: right; }
+      .scoreline .team-cell.away-team { flex-direction: row; justify-content: flex-start; text-align: left; }
+      .scoreline .team-cell .team-mark { flex-basis: 32px; width: 32px; height: 32px; }
+      .scoreline .team-name { font-size: 12px; line-height: 1.2; }
       .hero-score { font-size: 23px; }
       .goal-details { grid-template-columns: minmax(0, 1fr) 78px minmax(0, 1fr); gap: 7px; }
       .goal-details li { font-size: 10px; }
       .squad-grid { grid-template-columns: 1fr; }
       .team-stat-head, .team-stat-row { grid-template-columns: minmax(92px, 1fr) repeat(2, minmax(0, .9fr)); gap: 6px; padding-left: 10px; padding-right: 10px; }
-      .team-stat-head .team-name { font-size: 10px; }
-      .team-stat-head .team-mark { flex-basis: 24px; width: 24px; height: 24px; }
+      .team-stat-head .team-name { font-size: 14px; }
+      .team-stat-head .team-mark { flex-basis: 28px; width: 28px; height: 28px; }
+      .team-stat-head > span:first-child { font-size: 14px; }
       .footer-inner { flex-direction: column; }
     }
     @media (max-width: 460px) {
@@ -140,27 +166,62 @@
       </div>
     </section>
 
-    <section>
-      <div class="section-heading"><div><h2>Team stats</h2><p>Match statistics for both teams</p></div></div>
-      $team_stats_content
-    </section>
-
-    <section>
-      <div class="section-heading"><div><h2>Match lineup</h2><p>Starting players, substitutes, and recorded changes</p></div></div>
-      <div class="squad-grid">$lineup_content</div>
-    </section>
-
-    <section>
-      <div class="section-heading"><div><h2>Key events</h2><p>Goals and other recorded match events</p></div></div>
-      <div class="timeline-panel">$key_events_content</div>
-    </section>
-
-    <section>
-      <div class="section-heading"><div><h2>Commentary</h2><p>Match commentary in recorded order</p></div></div>
-      <div class="timeline-panel">$commentary_content</div>
+    <section aria-label="Match details">
+      <div class="match-tabs" role="tablist" aria-label="Match information">
+        <button class="match-tab" id="tab-league-table" type="button" role="tab" aria-selected="true" aria-controls="panel-league-table" tabindex="0">League Table</button>
+        <button class="match-tab" id="tab-team-stats" type="button" role="tab" aria-selected="false" aria-controls="panel-team-stats" tabindex="-1">Team Stats</button>
+        <button class="match-tab" id="tab-lineup" type="button" role="tab" aria-selected="false" aria-controls="panel-lineup" tabindex="-1">Line up</button>
+        <button class="match-tab" id="tab-key-events" type="button" role="tab" aria-selected="false" aria-controls="panel-key-events" tabindex="-1">Key Events</button>
+        <button class="match-tab" id="tab-commentary" type="button" role="tab" aria-selected="false" aria-controls="panel-commentary" tabindex="-1">Commentary</button>
+      </div>
+      <div class="tab-panel" id="panel-league-table" role="tabpanel" aria-labelledby="tab-league-table" tabindex="0">
+        $league_table_content
+      </div>
+      <div class="tab-panel" id="panel-team-stats" role="tabpanel" aria-labelledby="tab-team-stats" tabindex="0" hidden>
+        <div class="section-heading"><div><h2>Team Stats</h2><p>Match statistics for both teams</p></div></div>
+        $team_stats_content
+      </div>
+      <div class="tab-panel" id="panel-lineup" role="tabpanel" aria-labelledby="tab-lineup" tabindex="0" hidden>
+        <div class="squad-grid">$lineup_content</div>
+      </div>
+      <div class="tab-panel" id="panel-key-events" role="tabpanel" aria-labelledby="tab-key-events" tabindex="0" hidden>
+        <div class="timeline-panel">$key_events_content</div>
+      </div>
+      <div class="tab-panel" id="panel-commentary" role="tabpanel" aria-labelledby="tab-commentary" tabindex="0" hidden>
+        <div class="timeline-panel">$commentary_content</div>
+      </div>
     </section>
 
   </main>
   <footer><div class="footer-inner"><span>SoccerDB Matchday</span><span>Match data is read directly from SoccerDB.db</span></div></footer>
+  <script>
+    (function () {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+
+      function activateTab(tab, moveFocus) {
+        tabs.forEach(function (candidate) {
+          var selected = candidate === tab;
+          candidate.setAttribute('aria-selected', selected ? 'true' : 'false');
+          candidate.tabIndex = selected ? 0 : -1;
+          document.getElementById(candidate.getAttribute('aria-controls')).hidden = !selected;
+        });
+        if (moveFocus) tab.focus();
+      }
+
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener('click', function () { activateTab(tab, false); });
+        tab.addEventListener('keydown', function (event) {
+          var nextIndex = index;
+          if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+          else if (event.key === 'ArrowLeft') nextIndex = (index + tabs.length - 1) % tabs.length;
+          else if (event.key === 'Home') nextIndex = 0;
+          else if (event.key === 'End') nextIndex = tabs.length - 1;
+          else return;
+          event.preventDefault();
+          activateTab(tabs[nextIndex], true);
+        });
+      });
+    }());
+  </script>
 </body>
 </html>

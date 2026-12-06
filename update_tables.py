@@ -96,7 +96,7 @@ def load_database(db_path):
     print("Fetching UpdateId data from MySQL...")
     data = fetch_data("SELECT * FROM excel4soccer.UpdateId")
     count = upsert_data("UpdateId", data, ["updateId", "updateContent", "updateDateTime", "dataSet"], db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.UpdateId")
+    print(f"Fetched and imported {count} records into UpdateId of the staging database")
 
     # Update Country table
     print("\nFetching Country data from MySQL...")
@@ -123,7 +123,7 @@ def load_database(db_path):
         "shortDisplayCountryName", "continent", "federation", "isFIFA", "updateId"
     ]
     count = upsert_data("Country", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.Country")
+    print(f"Fetched and imported {count} records into Country of the staging database")
 
     # Update Leagues table
     print("\nFetching Leagues data from MySQL...")
@@ -165,52 +165,54 @@ def load_database(db_path):
         "leagueShortName", "midsizeName", "leagueSlug", "updateId"
     ]
     count = upsert_data("Leagues", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.Leagues")
+    print(f"Fetched and imported {count} records into Leagues of the staging database")
 
     # Update SeasonInfo table
     print("\nFetching SeasonInfo data from MySQL...")
     query = """
-        SELECT 
+           SELECT 
             s.typeId AS seasonTypeId,
             s.year,
             s.seasonName,
             s.seasonSlug as seasonNameSlug,
             s.leagueId,
             s.matches as totalMatches,
+            s.teams as totalTeams,
             s.isInternational,
+            s.countryId,
             st.updateId
         FROM
             excel4soccer.SeasonTypeLeagueId s
         join
             SeasonType st on st.typeId = s.typeId
         UNION
-        SELECT DISTINCT f.seasonType, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+        SELECT DISTINCT f.seasonType, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
         FROM excel4soccer.Fixtures f
         LEFT JOIN excel4soccer.SeasonTypeLeagueId s ON s.typeId = f.seasonType
         WHERE f.seasonType IS NOT NULL AND s.typeId IS NULL
         UNION
-        SELECT DISTINCT p.seasonType, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+        SELECT DISTINCT p.seasonType, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
         FROM excel4soccer.PlayerStatsDB p
         LEFT JOIN excel4soccer.SeasonTypeLeagueId s ON s.typeId = p.seasonType
         WHERE p.seasonType IS NOT NULL AND s.typeId IS NULL
         UNION
-        SELECT DISTINCT p.seasonType, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+        SELECT DISTINCT p.seasonType, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
         FROM excel4soccer.PlayerInTeam p
         LEFT JOIN excel4soccer.SeasonTypeLeagueId s ON s.typeId = p.seasonType
         WHERE p.seasonType IS NOT NULL AND s.typeId IS NULL
         UNION
-        SELECT DISTINCT p.seasonType, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+        SELECT DISTINCT p.seasonType, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
         FROM excel4soccer.Standings p
         LEFT JOIN excel4soccer.SeasonTypeLeagueId s ON s.typeId = p.seasonType
-        WHERE p.seasonType IS NOT NULL AND s.typeId IS NULL;
+        WHERE p.seasonType IS NOT NULL AND s.typeId IS NULL; 
     """
     data = fetch_data(query)
     columns = [
         "seasonTypeId", "year", "seasonName", "seasonNameSlug", "leagueId",
-        "totalMatches", "isInternational", "updateId"
+        "totalMatches", "totalTeams", "isInternational", "countryId", "updateId"
     ]
     count = upsert_data("SeasonInfo", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.SeasonInfo")
+    print(f"Fetched and imported {count} records into SeasonInfo of the staging database")
 
     # Update StatusTupe` table
     print("\nFetching StatusType data from MySQL...")
@@ -228,7 +230,7 @@ def load_database(db_path):
         "statusTypeId", "statusName", "statusState", "updateId"
     ]
     count = upsert_data("StatusType", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.StatusType")
+    print(f"Fetched and imported {count} records into StatusType of the staging database")
 
     # Update Venue table
     print("\nFetching Venue data from MySQL...")
@@ -258,7 +260,7 @@ def load_database(db_path):
         "updateId"
     ]
     count = upsert_data("Venue", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.Venues")
+    print(f"Fetched and imported {count} records into Venue of the staging database")
 
     # Update TeamInfo table
     print("\nFetching TeamInfo data from MySQL...")
@@ -288,7 +290,7 @@ def load_database(db_path):
         "homeVenueId", "homeCountryId", "isCountry", "updateId"
     ]
     count = upsert_data("TeamInfo", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.TeamInfo")
+    print(f"Fetched and imported {count} records into TeamInfo of the staging database")
 
     # Update PlayersIndex table
     print("\nFetching PlayersIndex data from MySQL...")
@@ -305,7 +307,7 @@ def load_database(db_path):
         "playerId", "displayName", "updateId"
     ]
     count = upsert_data("PlayersIndex", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.PlayersIndex")
+    print(f"Fetched and imported {count} records into PlayersIndex of the staging database")
 
     # Update Fixtures table
     print("\nFetching Fixtures data from MySQL...")
@@ -341,7 +343,7 @@ def load_database(db_path):
         "awayTeamForm", "updateId"
     ]
     count = upsert_data("Fixtures", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.Fixtures")
+    print(f"Fetched and imported {count} records into Fixtures of the staging database")
 
     # Update TeamStats table
     print("\nFetching TeamStats data from MySQL...")
@@ -408,7 +410,7 @@ def load_database(db_path):
         "goalsConceded", "updateId"
     ]
     count = upsert_data("TeamStats", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.TeamStats")
+    print(f"Fetched and imported {count} records into TeamStats of the staging database")
 
     # Update PlayerInfo table
     print("\nFetching PlayerInfo data from MySQL...")
@@ -457,7 +459,7 @@ def load_database(db_path):
         "citizenship", "countryId", "positionDisplayName", "updateId"
     ]
     count = upsert_data("PlayerInfo", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.PlayerInfo")
+    print(f"Fetched and imported {count} records into PlayerInfo of the staging database")
 
     # Update PlayerStatsByMatch table
     print("\nFetching PlayerStatsByMatch data from MySQL...")
@@ -493,7 +495,7 @@ def load_database(db_path):
         "saves", "shotsFaced", "updateId"
     ]
     count = upsert_data("PlayerStatsByMatch", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.PlayerStatsByMatch")
+    print(f"Fetched and imported {count} records into PlayerStatsByMatch of the staging database")
 
     # Update PlayerStatsBySeason table
     print("\nFetching PlayerStatsBySeason data from MySQL...")
@@ -528,7 +530,7 @@ def load_database(db_path):
         "shotsFaced", "goalsConceded", "updateId"
     ]
     count = upsert_data("PlayerStatsBySeason", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.PlayerStatsBySeason")
+    print(f"Fetched and imported {count} records into PlayerStatsBySeason of the staging database")
 
     # Update Lineup table
     print("\nFetching Lineup data from MySQL...")
@@ -611,7 +613,7 @@ def load_database(db_path):
         "subbedOutClockValue", "subbedOutClockDisplayValue", "updateId"
     ]
     count = upsert_data("Lineup", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.Lineup")
+    print(f"Fetched and imported {count} records into Lineup of the staging database")
 
     # Update TeamRoster table
     print("\nFetching TeamRoster data from MySQL...")
@@ -653,7 +655,7 @@ def load_database(db_path):
         "updateId"
     ]
     count = upsert_data("TeamRoster", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.TeamRoster")
+    print(f"Fetched and imported {count} records into TeamRoster of the staging database")
 
     # Update KeyEvents table
     print("\nFetching KeyEvents data from MySQL...")
@@ -706,7 +708,7 @@ def load_database(db_path):
         "fieldPosition2X", "fieldPosition2Y", "updateId"
     ]
     count = upsert_data("KeyEvents", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.KeyEvents")
+    print(f"Fetched and imported {count} records into KeyEvents of the staging database")
 
     # Update Commentary table
     print("\nFetching Commentary data from MySQL...")
@@ -746,7 +748,7 @@ def load_database(db_path):
         "updateId"
     ]
     count = upsert_data("Commentary", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.Commentary")
+    print(f"Fetched and imported {count} records into Commentary of the staging database")
 
     # Update Details table
     print("\nFetching Details data from MySQL...")
@@ -801,7 +803,7 @@ def load_database(db_path):
         "shootout", "updateId"
     ]
     count = upsert_data("Details", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.Details")
+    print(f"Fetched and imported {count} records into Details of the staging database")
 
     # Update Standings table
     print("\nFetching Standings data from MySQL...")
@@ -861,7 +863,7 @@ def load_database(db_path):
         "teamRank", "rankChange", "timeStamp", "updateId"
     ]
     count = upsert_data("Standings", data, columns, db_path=db_path)
-    print(f"Fetched and imported {count} records into SoccerDB.Standings")
+    print(f"Fetched and imported {count} records into Standings of the staging database")
 
 
 def main():
@@ -884,6 +886,7 @@ def main():
             connection.close()
 
         load_database(staging_path)
+        print("Successfully loaded data into staging database.  Now transfer data into SoccerDB.")
 
         sidecars = [Path(f"{database_path}{suffix}") for suffix in ("-wal", "-shm", "-journal")]
         if any(path.exists() for path in sidecars):

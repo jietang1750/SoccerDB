@@ -50,8 +50,11 @@ CREATE TABLE IF NOT EXISTS "SeasonInfo" (
     seasonNameSlug VARCHAR(100),
     leagueId INT,
     totalMatches BIGINT,
-    isInternational INTEGER,
+    totalTeams BIGINT,
+    isInternational BIT,
+    countryId INT,
     updateId INT,
+    FOREIGN KEY (countryId) REFERENCES "Country"(countryId),
     FOREIGN KEY (leagueId) REFERENCES "Leagues"(leagueId),
     FOREIGN KEY (updateId) REFERENCES "UpdateId"(updateId)
 );
@@ -327,7 +330,7 @@ CREATE TABLE IF NOT EXISTS "KeyEvents" (
     shootout INTEGER,
     keyEventText VARCHAR(1024),
     keyEventShortText VARCHAR(1024),
-    teamId INT,
+    teamId INT NOT NULL,
     teamTeam VARCHAR(255),
     playerId VARCHAR(11),
     participant VARCHAR(256),
