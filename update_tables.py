@@ -5,86 +5,98 @@ Update or insert data into SoccerDB SQLite database from MySQL excel4soccer.
 
 import sqlite3
 import mysql.connector
+import os
+from pathlib import Path
+import tempfile
 
 
 def get_mysql_connection():
     """Establish connection to MySQL database."""
     return mysql.connector.connect(
-        host="localhost",
-        port=3306,
-        user="jtang",
-        password="@CstAgt9903!",
-        database="excel4soccer"
+        option_files=str(Path.home() / ".my.cnf"),
+        option_groups=["client"],
     )
 
 
-def get_sqlite_connection():
+def get_sqlite_connection(db_path=None):
     """Establish connection to SQLite database."""
-    return sqlite3.connect("/tmp/SoccerDB/SoccerDB.db")
+    if db_path is None:
+        db_path = Path(__file__).resolve().parent / "SoccerDB" / "SoccerDB.db"
+    conn = sqlite3.connect(db_path)
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
 
 
-def fetch_data(query):
+def fetch_data(query, batch_size=2000):
     """
     Universal function to fetch data from MySQL database.
 
     Args:
         query: SQL query string to execute
 
-    Returns:
-        List of dictionaries containing query results
+    Yields:
+        Batches of dictionaries containing query results
     """
     conn = get_mysql_connection()
-    cursor = conn.cursor(dictionary=True)
-    cursor.execute(query)
-    data = cursor.fetchall()
-    cursor.close()
-    conn.close()
-    return data
+    try:
+        cursor = conn.cursor(dictionary=True, buffered=False)
+        cursor.execute(query)
+        while True:
+            batch = cursor.fetchmany(batch_size)
+            if not batch:
+                break
+            yield batch
+    finally:
+        # Closing an unbuffered cursor with unread rows raises "Unread result found".
+        # Closing the connection releases the server result without masking the original error.
+        conn.close()
 
 
-def upsert_data(table_name, data, columns=None):
+def upsert_data(table_name, batches, columns=None, db_path=None):
     """
     Universal function to insert or update data in SQLite database.
 
     Args:
         table_name: Name of the target SQLite table
-        data: List of dictionaries containing records
+        batches: Iterable batches of dictionaries containing records
         columns: Optional list of column names (defaults to dict keys)
     """
-    conn = get_sqlite_connection()
+    conn = get_sqlite_connection(db_path)
     cursor = conn.cursor()
-
-    if not data:
+    count = 0
+    try:
+        for batch in batches:
+            if not batch:
+                continue
+            batch_columns = columns or list(batch[0].keys())
+            column_names = ", ".join(batch_columns)
+            values_template = ", ".join(["?"] * len(batch_columns))
+            values = ([row.get(col) for col in batch_columns] for row in batch)
+            cursor.executemany(
+                f'INSERT OR REPLACE INTO "{table_name}" ({column_names}) VALUES ({values_template})',
+                values,
+            )
+            count += len(batch)
+        conn.commit()
+        return count
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cursor.close()
         conn.close()
-        return
-
-    if columns is None:
-        columns = list(data[0].keys())
-
-    column_names = ", ".join(columns)
-    values_template = ", ".join(["?"] * len(columns))
-    i =0
-    for row in data:
-        i+=1
-        values = [row.get(col) for col in columns]
-        cursor.execute(
-            f"INSERT OR REPLACE INTO \"{table_name}\" ({column_names}) VALUES ({values_template})",
-            values
-        )
-
-    conn.commit()
-    cursor.close()
-    conn.close()
+        close_batches = getattr(batches, "close", None)
+        if close_batches is not None:
+            close_batches()
 
 
-def main():
-    """Main function to update all tables."""
+def load_database(db_path):
+    """Load all source data into a staging SQLite database."""
     # Update UpdateId table
     print("Fetching UpdateId data from MySQL...")
     data = fetch_data("SELECT * FROM excel4soccer.UpdateId")
-    print(f"Fetched {len(data)} records from UpdateId")
-    upsert_data("UpdateId", data, ["updateId", "updateContent", "updateDateTime", "dataSet"])
-    print(f"Updated {len(data)} records into SoccerDB.UpdateId")
+    count = upsert_data("UpdateId", data, ["updateId", "updateContent", "updateDateTime", "dataSet"], db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.UpdateId")
 
     # Update Country table
     print("\nFetching Country data from MySQL...")
@@ -103,17 +115,15 @@ def main():
             FIFA as isFIFA,
             updateId
         FROM excel4soccer.FIFACountry
-        WHERE id > 0
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from FIFACountry")
     columns = [
         "countryId", "countryCode", "alternateCountryCode", "countryName",
         "alternateCountryName1", "alternateCountryName2", "displayCountryName",
         "shortDisplayCountryName", "continent", "federation", "isFIFA", "updateId"
     ]
-    upsert_data("Country", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.Country")
+    count = upsert_data("Country", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.Country")
 
     # Update Leagues table
     print("\nFetching Leagues data from MySQL...")
@@ -127,16 +137,35 @@ def main():
             slug as leagueSlug,
             updateId
         FROM
-            excel4soccer.Leagues;
+            excel4soccer.Leagues
+        UNION
+        SELECT DISTINCT
+            s.leagueId AS leagueId,
+            NULL AS alternateLeagueId,
+            NULL AS leagueName,
+            NULL AS leagueAbbreviation,
+            NULL AS leagueShortName,
+            NULL AS midsizeName,
+            NULL AS leagueSlug,
+            NULL AS updateId
+        FROM excel4soccer.SeasonTypeLeagueId s
+        LEFT JOIN excel4soccer.Leagues l ON l.id = s.leagueId
+        WHERE s.leagueId IS NOT NULL AND l.id IS NULL
+        UNION
+        SELECT DISTINCT
+            f.leagueId,
+            NULL, NULL, NULL, NULL, NULL, NULL, NULL
+        FROM excel4soccer.Fixtures f
+        LEFT JOIN excel4soccer.Leagues l ON l.id = f.leagueId
+        WHERE f.leagueId IS NOT NULL AND l.id IS NULL;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from Leagues")
     columns = [
         "leagueId", "alternateLeagueId", "leagueName", "leagueAbbreviation",
         "leagueShortName", "midsizeName", "leagueSlug", "updateId"
     ]
-    upsert_data("Leagues", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.Leagues")
+    count = upsert_data("Leagues", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.Leagues")
 
     # Update SeasonInfo table
     print("\nFetching SeasonInfo data from MySQL...")
@@ -153,16 +182,35 @@ def main():
         FROM
             excel4soccer.SeasonTypeLeagueId s
         join
-            SeasonType st on st.typeId = s.typeId;
+            SeasonType st on st.typeId = s.typeId
+        UNION
+        SELECT DISTINCT f.seasonType, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+        FROM excel4soccer.Fixtures f
+        LEFT JOIN excel4soccer.SeasonTypeLeagueId s ON s.typeId = f.seasonType
+        WHERE f.seasonType IS NOT NULL AND s.typeId IS NULL
+        UNION
+        SELECT DISTINCT p.seasonType, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+        FROM excel4soccer.PlayerStatsDB p
+        LEFT JOIN excel4soccer.SeasonTypeLeagueId s ON s.typeId = p.seasonType
+        WHERE p.seasonType IS NOT NULL AND s.typeId IS NULL
+        UNION
+        SELECT DISTINCT p.seasonType, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+        FROM excel4soccer.PlayerInTeam p
+        LEFT JOIN excel4soccer.SeasonTypeLeagueId s ON s.typeId = p.seasonType
+        WHERE p.seasonType IS NOT NULL AND s.typeId IS NULL
+        UNION
+        SELECT DISTINCT p.seasonType, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+        FROM excel4soccer.Standings p
+        LEFT JOIN excel4soccer.SeasonTypeLeagueId s ON s.typeId = p.seasonType
+        WHERE p.seasonType IS NOT NULL AND s.typeId IS NULL;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from SeasonInfo")
     columns = [
         "seasonTypeId", "year", "seasonName", "seasonNameSlug", "leagueId",
         "totalMatches", "isInternational", "updateId"
     ]
-    upsert_data("SeasonInfo", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.SeasonInfo")
+    count = upsert_data("SeasonInfo", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.SeasonInfo")
 
     # Update StatusTupe` table
     print("\nFetching StatusType data from MySQL...")
@@ -176,12 +224,11 @@ def main():
             excel4soccer.StatusType; 
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from StatusType")
     columns = [
         "statusTypeId", "statusName", "statusState", "updateId"
     ]
-    upsert_data("StatusType", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.StatusType")
+    count = upsert_data("StatusType", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.StatusType")
 
     # Update Venue table
     print("\nFetching Venue data from MySQL...")
@@ -195,17 +242,23 @@ def main():
             country AS venueCountry,
             updateId
         FROM
-            excel4soccer.Venues;
+            excel4soccer.Venues
+        UNION
+        SELECT DISTINCT
+            f.venueId,
+            NULL, NULL, NULL, NULL, NULL, NULL
+        FROM excel4soccer.Fixtures f
+        LEFT JOIN excel4soccer.Venues v ON v.id = f.venueId
+        WHERE f.venueId IS NOT NULL AND v.id IS NULL;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from Venue")
     columns = [
         "venueId", "venueFullName", "venueShortName", "venueCapacity",
         "venueCity", "venueCountry",
         "updateId"
     ]
-    upsert_data("Venue", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.Venues")
+    count = upsert_data("Venue", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.Venues")
 
     # Update TeamInfo table
     print("\nFetching TeamInfo data from MySQL...")
@@ -218,6 +271,7 @@ def main():
             displayName AS teamDisplayName,
             shortDisplayName AS teamShortDisplayName,
             slug AS teamSlug,
+            logoURL AS teamLogoURL,
             color AS teamColor,
             alternateColor AS teamAlternateColor,
             venueId AS homeVenueId,
@@ -228,14 +282,13 @@ def main():
             excel4soccer.Teams2;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from TeamInfo")
     columns = [
         "teamId", "teamLocation", "teamName", "teamAbbreviation", "teamDisplayName",
-        "teamShortDisplayName", "teamSlug", "teamColor", "teamAlternateColor",
+        "teamShortDisplayName", "teamSlug", "teamLogoURL", "teamColor", "teamAlternateColor",
         "homeVenueId", "homeCountryId", "isCountry", "updateId"
     ]
-    upsert_data("TeamInfo", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.TeamInfo")
+    count = upsert_data("TeamInfo", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.TeamInfo")
 
     # Update PlayersIndex table
     print("\nFetching PlayersIndex data from MySQL...")
@@ -248,12 +301,11 @@ def main():
             excel4soccer.Athletes;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from PlayersIndex")
     columns = [
         "playerId", "displayName", "updateId"
     ]
-    upsert_data("PlayersIndex", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.PlayersIndex")
+    count = upsert_data("PlayersIndex", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.PlayersIndex")
 
     # Update Fixtures table
     print("\nFetching Fixtures data from MySQL...")
@@ -281,7 +333,6 @@ def main():
             excel4soccer.Fixtures;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from Fixtures")
     columns = [
         "eventId", "seasonTypeId", "leagueId", "date", "venueId", "attendance",
         "statusTypeId", "clockValue", "displayClock",
@@ -289,8 +340,8 @@ def main():
         "homeTeamShootoutScore", "awayTeamShootoutScore", "homeTeamForm",
         "awayTeamForm", "updateId"
     ]
-    upsert_data("Fixtures", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.Fixtures")
+    count = upsert_data("Fixtures", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.Fixtures")
 
     # Update TeamStats table
     print("\nFetching TeamStats data from MySQL...")
@@ -345,7 +396,6 @@ def main():
         ORDER BY t.eventId, t.teamOrder;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from TeamStats")
     columns = [
         "eventId", "teamId", "teamOrder", "homeAway", "possessionPct",
         "foulsCommitted", "yellowCards", "redCards", "offsides", "wonCorners",
@@ -357,8 +407,8 @@ def main():
         "totalClearance", "goalAssists", "totalGoals", "goalDifference",
         "goalsConceded", "updateId"
     ]
-    upsert_data("TeamStats", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.TeamStats")
+    count = upsert_data("TeamStats", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.TeamStats")
 
     # Update PlayerInfo table
     print("\nFetching PlayerInfo data from MySQL...")
@@ -401,14 +451,13 @@ def main():
         ORDER BY playerId;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from PlayerInfo")
     columns = [
         "playerId", "firstName", "middleName", "lastName", "displayName",
         "weight", "height", "age", "dateOfBirth", "citizenshipCountryAbbreviation",
         "citizenship", "countryId", "positionDisplayName", "updateId"
     ]
-    upsert_data("PlayerInfo", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.PlayerInfo")
+    count = upsert_data("PlayerInfo", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.PlayerInfo")
 
     # Update PlayerStatsByMatch table
     print("\nFetching PlayerStatsByMatch data from MySQL...")
@@ -437,15 +486,14 @@ def main():
             excel4soccer.PlayerStats;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from PlayerStatsByMatch")
     columns = [
         "eventId", "teamId", "playerId", "appearances", "subIns", "foulsCommitted",
         "foulsSuffered", "yellowCards", "redCards", "ownGoals", "offsides",
         "goalAssists", "shotsOnTarget", "totalShots", "totalGoals", "goalsConceded",
         "saves", "shotsFaced", "updateId"
     ]
-    upsert_data("PlayerStatsByMatch", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.PlayerStatsByMatch")
+    count = upsert_data("PlayerStatsByMatch", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.PlayerStatsByMatch")
 
     # Update PlayerStatsBySeason table
     print("\nFetching PlayerStatsBySeason data from MySQL...")
@@ -473,15 +521,14 @@ def main():
             excel4soccer.PlayerStatsDB;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from PlayerStatsBySeason")
     columns = [
         "playerId", "seasonTypeId", "appearances", "subIns", "foulsCommitted",
         "foulsSuffered", "redCards", "yellowCards", "ownGoals", "offsides",
         "goalAssists", "shotsOnTarget", "totalShots", "totalGoals", "saves",
         "shotsFaced", "goalsConceded", "updateId"
     ]
-    upsert_data("PlayerStatsBySeason", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.PlayerStatsBySeason")
+    count = upsert_data("PlayerStatsBySeason", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.PlayerStatsBySeason")
 
     # Update Lineup table
     print("\nFetching Lineup data from MySQL...")
@@ -549,11 +596,10 @@ def main():
             excel4soccer.Athletes at2 ON at2.id = subbedOutForAthleteId
                 JOIN
             excel4soccer.Fixtures f ON f.eventId = tr.eventId
-            where f.seasonType =13481
+            /*where f.seasonType =13481*/
         ORDER BY tr.eventId , tr.homeAway DESC , tr.starter DESC , tr.formationPlace , tr.jersey;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from Lineup")
     columns = [
         "eventId", "seasonTypeId", "teamId", "uniformType", "uniformColor",
         "teamOrder", "homeAway", "winner", "formation", "starter",
@@ -564,8 +610,8 @@ def main():
         "subbedOutForAthleteName", "subbedOutForAthleteJersey",
         "subbedOutClockValue", "subbedOutClockDisplayValue", "updateId"
     ]
-    upsert_data("Lineup", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.Lineup")
+    count = upsert_data("Lineup", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.Lineup")
 
     # Update TeamRoster table
     print("\nFetching TeamRoster data from MySQL...")
@@ -594,22 +640,20 @@ def main():
                 teamId, seasonType, MAX(updateId) AS updateId
             FROM
                 excel4soccer.PlayerInTeam
-            GROUP BY teamId , seasonType) x ) a ON a.updateId = pt.updateId
+            GROUP BY teamId , seasonType) x ) a ON a.updateId = pt.updateId and a.teamId=pt.teamId and a.seasonType = pt.seasonType
                 left JOIN
             excel4soccer.PositionType p ON p.id = pt.positionId
-        
         ORDER BY a.updateId;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from TeamRoster")
     columns = [
         "playerId", "playerDisplayName", "jersey", "position", "teamId",
         "teamName", "seasonTypeId",
         "year", "seasonName", "midSizeName", "hasStats", "rosterUpdateTimestamp",
         "updateId"
     ]
-    upsert_data("TeamRoster", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.TeamRoster")
+    count = upsert_data("TeamRoster", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.TeamRoster")
 
     # Update KeyEvents table
     print("\nFetching KeyEvents data from MySQL...")
@@ -628,8 +672,7 @@ def main():
             ke.keyEventShortText,
             ke.teamId,
             t.displayName AS teamTeam,
-            kpa.keyEventOrder,
-            if (kpa.athleteId IS NULL, "", kpa.athleteId) AS playerId,
+            if (kpa.athleteId IS NULL, NULL, kpa.athleteId) AS playerId,
             if (kpa.athleteId IS NULL, "",kpa.participant) AS participant,
             ke.goalPositionX,
             ke.goalPositionY,
@@ -654,17 +697,16 @@ def main():
         ORDER BY ke.eventId , ke.keyEventOrder;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from KeyEvents")
     columns = [
         "keyEventId", "eventId", "keyEventOrder", "keyEventName", "period",
         "clockValue", "clockDisplayValue", "scoringPlay", "shootout",
         "keyEventText", "keyEventShortText", "teamId", "teamTeam",
-        "keyEventOrder", "playerId", "participant",
+        "playerId", "participant",
         "goalPositionX", "goalPositionY", "fieldPositionX", "fieldPositionY",
         "fieldPosition2X", "fieldPosition2Y", "updateId"
     ]
-    upsert_data("KeyEvents", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.KeyEvents")
+    count = upsert_data("KeyEvents", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.KeyEvents")
 
     # Update Commentary table
     print("\nFetching Commentary data from MySQL...")
@@ -682,7 +724,7 @@ def main():
             c.clockValue,
             c.clockDisplayValue,
             c.commentaryText,
-            c.id AS keyEventId,
+            NULL AS keyEventId,
             c.updateId
         FROM
             excel4soccer.Commentary c
@@ -697,15 +739,14 @@ def main():
             order by c.eventId, c.commentaryOrder;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from Commentary")
     columns = [
         "eventId", "seasonTypeId", "seasonName", "leagueId", "midsizeName",
         "leagueName", "homeTeamName", "awayTeamName", "commentaryOrder",
         "clockValue", "clockDisplayValue", "commentaryText", "keyEventId",
         "updateId"
     ]
-    upsert_data("Commentary", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.Commentary")
+    count = upsert_data("Commentary", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.Commentary")
 
     # Update Details table
     print("\nFetching Details data from MySQL...")
@@ -724,8 +765,8 @@ def main():
             d.clockValue,
             d.clockDisplayValue,
             IF(d.athletesInvolved = - 1,
-                999999,
-                athletesInvolved) AS playerId,
+                NULL,
+                a.id) AS playerId,
             IF(d.athletesInvolved = - 1,
                 'TBD',
                 a.displayName) AS playerDisplayName,
@@ -751,7 +792,6 @@ def main():
             excel4soccer.Athletes a ON a.id = d.athletesInvolved;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from Details")
     columns = [
         "eventId", "seasonTypeId", "seasonName", "leagueId", "midsizeName",
         "leagueName", "teamId", "teamName", "detailOrder",
@@ -760,8 +800,8 @@ def main():
         "scoreValue", "yellowCard", "redCard", "penaltyKick", "ownGoal",
         "shootout", "updateId"
     ]
-    upsert_data("Details", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.Details")
+    count = upsert_data("Details", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.Details")
 
     # Update Standings table
     print("\nFetching Standings data from MySQL...")
@@ -810,7 +850,6 @@ def main():
             excel4soccer.SeasonTypeLeagueId sl ON sl.typeId = s.seasonType;
     """
     data = fetch_data(query)
-    print(f"Fetched {len(data)} records from Standings")
     columns = [
         "year", "seasonTypeId", "seasonName", "leagueId", "midsizeName",
         "leagueName", "teamId", "teamName",
@@ -821,8 +860,51 @@ def main():
         "homePointsAgainst", "homePointsFor", "homeTies", "homeWins", "ppg",
         "teamRank", "rankChange", "timeStamp", "updateId"
     ]
-    upsert_data("Standings", data, columns)
-    print(f"Updated {len(data)} records into SoccerDB.Standings")
+    count = upsert_data("Standings", data, columns, db_path=db_path)
+    print(f"Fetched and imported {count} records into SoccerDB.Standings")
+
+
+def main():
+    """Build a staging database and publish it only after a successful load."""
+    project_dir = Path(__file__).resolve().parent
+    database_path = project_dir / "SoccerDB" / "SoccerDB.db"
+    database_path.parent.mkdir(parents=True, exist_ok=True)
+    schema_path = project_dir / "soccer_schema.sql"
+
+    with tempfile.NamedTemporaryFile(
+        prefix=".SoccerDB-", suffix=".staging.db", dir=database_path.parent, delete=False
+    ) as staging_file:
+        staging_path = Path(staging_file.name)
+
+    try:
+        connection = get_sqlite_connection(staging_path)
+        try:
+            connection.executescript(schema_path.read_text(encoding="utf-8"))
+        finally:
+            connection.close()
+
+        load_database(staging_path)
+
+        sidecars = [Path(f"{database_path}{suffix}") for suffix in ("-wal", "-shm", "-journal")]
+        if any(path.exists() for path in sidecars):
+            raise RuntimeError(
+                "Cannot safely replace the active database while SQLite sidecar files exist"
+            )
+        if database_path.exists():
+            database_mode = database_path.stat().st_mode & 0o777
+            os.chmod(staging_path, database_mode)
+
+        os.replace(staging_path, database_path)
+        print(f"Database refresh completed: {database_path}")
+    finally:
+        for path in (
+            staging_path,
+            Path(f"{staging_path}-journal"),
+            Path(f"{staging_path}-wal"),
+            Path(f"{staging_path}-shm"),
+        ):
+            path.unlink(missing_ok=True)
+
 
 if __name__ == "__main__":
     main()

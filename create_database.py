@@ -17,11 +17,14 @@ def create_database(db_name: str = "SoccerDB", schema_file: str = "soccer_schema
         db_name: Name of the database file (without .db extension)
         schema_file: Path to the SQL schema file
     """
-    db_path = Path("/tmp") / db_name / f"{db_name}.db"
+    project_dir = Path(__file__).resolve().parent
+    db_path = project_dir / db_name / f"{db_name}.db"
     print("database path:",db_path)
 
     # Read the SQL schema file
     schema_path = Path(schema_file)
+    if not schema_path.is_absolute():
+        schema_path = project_dir / schema_path
     if not schema_path.exists():
         raise FileNotFoundError(f"Schema file not found: {schema_file}")
 
