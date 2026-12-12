@@ -48,7 +48,7 @@ def create_database(db_name: str = "SoccerDB", schema_file: str = "soccer_schema
     if not schema_path.exists():
         raise FileNotFoundError(f"Schema file not found: {schema_file}")
 
-    with open(schema_path, "r") as f:
+    with open(schema_path, "r", encoding="utf-8") as f:
         sql_script = f.read()
 
     # Delete only the database file, leaving all other files in the directory intact

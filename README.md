@@ -25,9 +25,9 @@ This project provides tools to:
 
 ## Prerequisites
 
-- Python 3.7+
+- Python 3.10+ (the code uses union type hints such as `str | None`)
 - SQLite3 (included with Python)
-- Required Python packages (if any)
+- Python packages listed in `requirements.txt` (mysql-connector-python)
 
 ## Setup
 
@@ -49,6 +49,11 @@ pip install -r requirements.txt
 ```
 
 ## Usage
+
+On Linux and macOS activate the venv with `source .venv/bin/activate` and run the
+scripts with `python3`; on Windows activate with `.venv\Scripts\activate` and use
+`python`. All scripts resolve their file paths relative to the project directory,
+so they can be started from any working directory.
 
 ### Create Database
 ```bash
@@ -88,7 +93,18 @@ The database schema is defined in `soccer_schema.sql` and includes tables for:
 
 ## Configuration
 
-Modify the database connection settings in the respective Python scripts as needed.
+MySQL credentials and connection settings are read from `.my.cnf` in the
+project directory (standard MySQL client option-file format):
+
+```ini
+[client]
+user = your_user
+password = your_password
+host = your_host
+database = excel4soccer
+```
+
+Keep this file out of version control (add `.my.cnf` to `.gitignore`).
 
 ## Contributing
 
