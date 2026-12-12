@@ -1,0 +1,214 @@
+countryId,fifaCode,fifaCountryName,isoAlpha2,isoAlpha3,isoNumeric,isoCountry,matchMethod
+0,,none,,,,,
+1,ALG,Algeria,DZ,DZA,12,Algeria,name
+2,ANG,Angola,AO,AGO,24,Angola,name
+3,BDI,Burundi,BI,BDI,108,Burundi,alpha3
+4,BEN,Benin,BJ,BEN,204,Benin,alpha3
+5,BFA,Burkina Faso,BF,BFA,854,Burkina Faso,alpha3
+6,BOT,Botswana,BW,BWA,72,Botswana,name
+7,CGO,Congo,CG,COG,178,Congo,name
+8,CHA,Chad,TD,TCD,148,Chad,name
+9,CIV,Ivory Coast,CI,CIV,384,Côte d'Ivoire,alpha3
+10,CMR,Cameroon,CM,CMR,120,Cameroon,alpha3
+11,COD,DR Congo,CD,COD,180,"Congo, The Democratic Republic of the",alpha3
+12,COM,Comoros,KM,COM,174,Comoros,alpha3
+13,CPV,Cape Verde,CV,CPV,132,Cabo Verde,alpha3
+14,CTA,Central African Republic,CF,CAF,140,Central African Republic,name
+15,DJI,Djibouti,DJ,DJI,262,Djibouti,alpha3
+16,EGY,Egypt,EG,EGY,818,Egypt,alpha3
+17,EQG,Equatorial Guinea,GQ,GNQ,226,Equatorial Guinea,name
+18,ERI,Eritrea,ER,ERI,232,Eritrea,alpha3
+19,ETH,Ethiopia,ET,ETH,231,Ethiopia,alpha3
+20,GAB,Gabon,GA,GAB,266,Gabon,alpha3
+21,GAM,Gambia,GM,GMB,270,Gambia,name
+22,GHA,Ghana,GH,GHA,288,Ghana,alpha3
+23,GNB,Guinea-Bissau,GW,GNB,624,Guinea-Bissau,alpha3
+24,GUI,Guinea,GN,GIN,324,Guinea,name
+25,KEN,Kenya,KE,KEN,404,Kenya,alpha3
+26,LBR,Liberia,LR,LBR,430,Liberia,alpha3
+27,LBY,Libya,LY,LBY,434,Libya,alpha3
+28,LES,Lesotho,LS,LSO,426,Lesotho,name
+29,MAD,Madagascar,MG,MDG,450,Madagascar,name
+30,MAR,Morocco,MA,MAR,504,Morocco,alpha3
+31,MLI,Mali,ML,MLI,466,Mali,alpha3
+32,MOZ,Mozambique,MZ,MOZ,508,Mozambique,alpha3
+33,MRI,Mauritius,MU,MUS,480,Mauritius,name
+34,MTN,Mauritania,MR,MRT,478,Mauritania,name
+35,MWI,Malawi,MW,MWI,454,Malawi,alpha3
+36,NAM,Namibia,NA,NAM,516,Namibia,alpha3
+37,NGA,Nigeria,NG,NGA,566,Nigeria,alpha3
+38,NIG,Niger,NE,NER,562,Niger,name
+39,RSA,South Africa,ZA,ZAF,710,South Africa,name
+40,RWA,Rwanda,RW,RWA,646,Rwanda,alpha3
+41,SDN,Sudan,SD,SDN,729,Sudan,alpha3
+42,SEN,Senegal,SN,SEN,686,Senegal,alpha3
+43,SEY,Seychelles,SC,SYC,690,Seychelles,name
+44,SLE,Sierra Leone,SL,SLE,694,Sierra Leone,alpha3
+45,SOM,Somalia,SO,SOM,706,Somalia,alpha3
+46,SSD,South Sudan,SS,SSD,728,South Sudan,alpha3
+47,STP,São Tomé and Príncipe,ST,STP,678,Sao Tome and Principe,alpha3
+48,SWZ,Eswatini,SZ,SWZ,748,Eswatini,alpha3
+49,TAN,Tanzania,TZ,TZA,834,"Tanzania, United Republic of",alias
+50,TOG,Togo,TG,TGO,768,Togo,name
+51,TUN,Tunisia,TN,TUN,788,Tunisia,alpha3
+52,UGA,Uganda,UG,UGA,800,Uganda,alpha3
+53,ZAM,Zambia,ZM,ZMB,894,Zambia,name
+54,ZIM,Zimbabwe,ZW,ZWE,716,Zimbabwe,name
+55,AFG,Afghanistan,AF,AFG,4,Afghanistan,alpha3
+56,AUS,Australia,AU,AUS,36,Australia,alpha3
+57,BAN,Bangladesh,BD,BGD,50,Bangladesh,name
+58,BHR,Bahrain,BH,BHR,48,Bahrain,alpha3
+59,BHU,Bhutan,BT,BTN,64,Bhutan,name
+60,BRU,Brunei Darussalam,BN,BRN,96,Brunei Darussalam,name
+61,CAM,Cambodia,KH,KHM,116,Cambodia,name
+62,CHN,China,CN,CHN,156,China,alpha3
+63,GUM,Guam,GU,GUM,316,Guam,alpha3
+64,HKG,Hong Kong,HK,HKG,344,Hong Kong,alpha3
+65,IDN,Indonesia,ID,IDN,360,Indonesia,alpha3
+66,IND,India,IN,IND,356,India,alpha3
+67,IRN,Iran,IR,IRN,364,"Iran, Islamic Republic of",alpha3
+68,IRQ,Iraq,IQ,IRQ,368,Iraq,alpha3
+69,JOR,Jordan,JO,JOR,400,Jordan,alpha3
+70,JPN,Japan,JP,JPN,392,Japan,alpha3
+71,KGZ,Kyrgyzstan,KG,KGZ,417,Kyrgyzstan,alpha3
+72,KOR,Korea Republic,KR,KOR,410,"Korea, Republic of",alpha3
+73,KSA,Saudi Arabia,SA,SAU,682,Saudi Arabia,name
+74,KUW,Kuwait,KW,KWT,414,Kuwait,name
+75,LAO,Laos,LA,LAO,418,Lao People's Democratic Republic,alpha3
+76,LBN,Lebanon,LB,LBN,422,Lebanon,alpha3
+77,MAC,Macau,MO,MAC,446,Macao,alpha3
+78,MAS,Malaysia,MY,MYS,458,Malaysia,name
+79,MDV,Maldives,MV,MDV,462,Maldives,alpha3
+80,MNG,Mongolia,MN,MNG,496,Mongolia,alpha3
+81,MYA,Myanmar,MM,MMR,104,Myanmar,name
+82,NEP,Nepal,NP,NPL,524,Nepal,name
+83,OMA,Oman,OM,OMN,512,Oman,name
+84,PAK,Pakistan,PK,PAK,586,Pakistan,alpha3
+85,PHI,Philippines,PH,PHL,608,Philippines,name
+86,PLE,Palestine,PS,PSE,275,"Palestine, State of",alias
+87,PRK,Korea DPR,KP,PRK,408,"Korea, Democratic People's Republic of",alpha3
+88,QAT,Qatar,QA,QAT,634,Qatar,alpha3
+89,SGP,Singapore,SG,SGP,702,Singapore,alpha3
+90,SRI,Sri Lanka,LK,LKA,144,Sri Lanka,name
+91,SYR,Syria,SY,SYR,760,Syrian Arab Republic,alpha3
+92,THA,Thailand,TH,THA,764,Thailand,alpha3
+93,TJK,Tajikistan,TJ,TJK,762,Tajikistan,alpha3
+94,TKM,Turkmenistan,TM,TKM,795,Turkmenistan,alpha3
+95,TLS,Timor-Leste,TL,TLS,626,Timor-Leste,alpha3
+96,TPE,Chinese Taipei,TW,,,Chinese Taipei,manual
+97,UAE,United Arab Emirates,AE,ARE,784,United Arab Emirates,name
+98,UZB,Uzbekistan,UZ,UZB,860,Uzbekistan,alpha3
+99,VIE,Vietnam,VN,VNM,704,Viet Nam,alias
+100,YEM,Yemen,YE,YEM,887,Yemen,alpha3
+101,ALB,Albania,AL,ALB,8,Albania,alpha3
+102,AND,Andorra,AD,AND,20,Andorra,alpha3
+103,ARM,Armenia,AM,ARM,51,Armenia,alpha3
+104,AUT,Austria,AT,AUT,40,Austria,alpha3
+105,AZE,Azerbaijan,AZ,AZE,31,Azerbaijan,alpha3
+106,BEL,Belgium,BE,BEL,56,Belgium,alpha3
+107,BIH,Bosnia and Herzegovina,BA,BIH,70,Bosnia and Herzegovina,alpha3
+108,BLR,Belarus,BY,BLR,112,Belarus,alpha3
+109,BUL,Bulgaria,BG,BGR,100,Bulgaria,name
+110,CRO,Croatia,HR,HRV,191,Croatia,name
+111,CYP,Cyprus,CY,CYP,196,Cyprus,alpha3
+112,CZE,Czech Republic,CZ,CZE,203,Czechia,alpha3
+113,DEN,Denmark,DK,DNK,208,Denmark,name
+114,ENG,England,GB-ENG,,,England,manual
+115,ESP,Spain,ES,ESP,724,Spain,alpha3
+116,EST,Estonia,EE,EST,233,Estonia,alpha3
+117,FIN,Finland,FI,FIN,246,Finland,alpha3
+118,FRA,France,FR,FRA,250,France,alpha3
+119,FRO,Faroe Islands,FO,FRO,234,Faroe Islands,alpha3
+120,GEO,Georgia,GE,GEO,268,Georgia,alpha3
+121,GER,Germany,DE,DEU,276,Germany,name
+122,GIB,Gibraltar,GI,GIB,292,Gibraltar,alpha3
+123,GRE,Greece,GR,GRC,300,Greece,name
+124,HUN,Hungary,HU,HUN,348,Hungary,alpha3
+125,IRL,Republic of Ireland,IE,IRL,372,Ireland,alpha3
+126,ISL,Iceland,IS,ISL,352,Iceland,alpha3
+127,ISR,Israel,IL,ISR,376,Israel,alpha3
+128,ITA,Italy,IT,ITA,380,Italy,alpha3
+129,KAZ,Kazakhstan,KZ,KAZ,398,Kazakhstan,alpha3
+130,KOS,Kosovo,XK,XKX,,Kosovo,manual
+131,LIE,Liechtenstein,LI,LIE,438,Liechtenstein,alpha3
+132,LTU,Lithuania,LT,LTU,440,Lithuania,alpha3
+133,LUX,Luxembourg,LU,LUX,442,Luxembourg,alpha3
+134,LVA,Latvia,LV,LVA,428,Latvia,alpha3
+135,MDA,Moldova,MD,MDA,498,"Moldova, Republic of",alpha3
+136,MKD,North Macedonia,MK,MKD,807,North Macedonia,alpha3
+137,MLT,Malta,MT,MLT,470,Malta,alpha3
+138,MNE,Montenegro,ME,MNE,499,Montenegro,alpha3
+139,NED,Netherlands,NL,NLD,528,Netherlands,name
+140,NIR,Northern Ireland,GB-NIR,,,Northern Ireland,manual
+141,NOR,Norway,NO,NOR,578,Norway,alpha3
+142,POL,Poland,PL,POL,616,Poland,alpha3
+143,POR,Portugal,PT,PRT,620,Portugal,name
+144,ROU,Romania,RO,ROU,642,Romania,alpha3
+145,RUS,Russia,RU,RUS,643,Russian Federation,alpha3
+146,SCO,Scotland,GB-SCT,,,Scotland,manual
+147,SMR,San Marino,SM,SMR,674,San Marino,alpha3
+148,SRB,Serbia,RS,SRB,688,Serbia,alpha3
+149,SUI,Switzerland,CH,CHE,756,Switzerland,name
+150,SVK,Slovakia,SK,SVK,703,Slovakia,alpha3
+151,SVN,Slovenia,SI,SVN,705,Slovenia,alpha3
+152,SWE,Sweden,SE,SWE,752,Sweden,alpha3
+153,TUR,Turkey,TR,TUR,792,Türkiye,alpha3
+154,UKR,Ukraine,UA,UKR,804,Ukraine,alpha3
+155,WAL,Wales,GB-WLS,,,Wales,manual
+156,AIA,Anguilla,AI,AIA,660,Anguilla,alpha3
+157,ARU,Aruba,AW,ABW,533,Aruba,name
+158,ATG,Antigua and Barbuda,AG,ATG,28,Antigua and Barbuda,alpha3
+159,BAH,Bahamas,BS,BHS,44,Bahamas,name
+160,BER,Bermuda,BM,BMU,60,Bermuda,name
+161,BLZ,Belize,BZ,BLZ,84,Belize,alpha3
+162,BRB,Barbados,BB,BRB,52,Barbados,alpha3
+163,CAN,Canada,CA,CAN,124,Canada,alpha3
+164,CAY,Cayman Islands,KY,CYM,136,Cayman Islands,name
+165,CRC,Costa Rica,CR,CRI,188,Costa Rica,name
+166,CUB,Cuba,CU,CUB,192,Cuba,alpha3
+167,CUW,Curacao,CW,CUW,531,Curaçao,alpha3
+168,DMA,Dominica,DM,DMA,212,Dominica,alpha3
+169,DOM,Dominican Republic,DO,DOM,214,Dominican Republic,alpha3
+170,GRN,Grenada,GD,GRD,308,Grenada,name
+171,GUA,Guatemala,GT,GTM,320,Guatemala,name
+172,GUY,Guyana,GY,GUY,328,Guyana,alpha3
+173,HAI,Haiti,HT,HTI,332,Haiti,name
+174,HON,Honduras,HN,HND,340,Honduras,name
+175,JAM,Jamaica,JM,JAM,388,Jamaica,alpha3
+176,LCA,Saint Lucia,LC,LCA,662,Saint Lucia,alpha3
+177,MEX,Mexico,MX,MEX,484,Mexico,alpha3
+178,MSR,Montserrat,MS,MSR,500,Montserrat,alpha3
+179,NCA,Nicaragua,NI,NIC,558,Nicaragua,name
+180,PAN,Panama,PA,PAN,591,Panama,alpha3
+181,PUR,Puerto Rico,PR,PRI,630,Puerto Rico,name
+182,SKN,Saint Kitts and Nevis,KN,KNA,659,Saint Kitts and Nevis,name
+183,SLV,El Salvador,SV,SLV,222,El Salvador,alpha3
+184,SUR,Suriname,SR,SUR,740,Suriname,alpha3
+185,TCA,Turks and Caicos Islands,TC,TCA,796,Turks and Caicos Islands,alpha3
+186,TRI,Trinidad and Tobago,TT,TTO,780,Trinidad and Tobago,name
+187,USA,United States,US,USA,840,United States,alpha3
+188,VGB,British Virgin Islands,VG,VGB,92,"Virgin Islands, British",alpha3
+189,VIN,Saint Vincent and the Grenadines,VC,VCT,670,Saint Vincent and the Grenadines,name
+190,VIR,U.S. Virgin Islands,VI,VIR,850,"Virgin Islands, U.S.",alpha3
+191,ASA,American Samoa,AS,ASM,16,American Samoa,name
+192,COK,Cook Islands,CK,COK,184,Cook Islands,alpha3
+193,FIJ,Fiji,FJ,FJI,242,Fiji,name
+194,NCL,New Caledonia,NC,NCL,540,New Caledonia,alpha3
+195,NZL,New Zealand,NZ,NZL,554,New Zealand,alpha3
+196,PNG,Papua New Guinea,PG,PNG,598,Papua New Guinea,alpha3
+197,SAM,Samoa,WS,WSM,882,Samoa,name
+198,SOL,Solomon Islands,SB,SLB,90,Solomon Islands,name
+199,TAH,Tahiti,PF,,,Tahiti,manual
+200,TGA,Tonga,TO,TON,776,Tonga,name
+201,VAN,Vanuatu,VU,VUT,548,Vanuatu,name
+202,ARG,Argentina,AR,ARG,32,Argentina,alpha3
+203,BOL,Bolivia,BO,BOL,68,"Bolivia, Plurinational State of",alpha3
+204,BRA,Brazil,BR,BRA,76,Brazil,alpha3
+205,CHI,Chile,CL,CHL,152,Chile,name
+206,COL,Colombia,CO,COL,170,Colombia,alpha3
+207,ECU,Ecuador,EC,ECU,218,Ecuador,alpha3
+208,PAR,Paraguay,PY,PRY,600,Paraguay,name
+209,PER,Peru,PE,PER,604,Peru,alpha3
+210,URU,Uruguay,UY,URY,858,Uruguay,name
+211,VEN,Venezuela,VE,VEN,862,"Venezuela, Bolivarian Republic of",alpha3
+212,MTQ,Martinique,MQ,MTQ,474,Martinique,alpha3

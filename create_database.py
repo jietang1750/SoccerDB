@@ -11,7 +11,7 @@ from pathlib import Path
 
 def load_country_iso_rows(project_dir: Path):
     """Read country_codes_manual.csv before the database is rebuilt."""
-    csv_path = project_dir / "SoccerDB" / "country_codes_manual.csv"
+    csv_path = project_dir / "SoccerDB" / "assets" / "country_codes_manual.csv"
     if not csv_path.exists():
         print(f"Warning: {csv_path} not found; skipping ISO code population")
         return []

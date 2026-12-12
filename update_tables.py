@@ -92,8 +92,8 @@ def upsert_data(table_name, batches, columns=None, db_path=None):
 
 
 def populate_country_iso_codes(db_path):
-    """Populate Country ISO code columns from SoccerDB/country_codes_manual.csv."""
-    csv_path = Path(__file__).resolve().parent / "SoccerDB" / "country_codes_manual.csv"
+    """Populate Country ISO code columns from SoccerDB/assets/country_codes_manual.csv."""
+    csv_path = Path(__file__).resolve().parent / "SoccerDB" / "assets" / "country_codes_manual.csv"
     conn = sqlite3.connect(db_path)
     updates = []
     try:

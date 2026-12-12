@@ -24,8 +24,8 @@ PLAYER_BIO_PAGE_PATH = PROJECT_DIR / "web" / "templates" / "player_bio.html"
 TEAM_PAGE_PATH = PROJECT_DIR / "web" / "templates" / "team.html"
 TEAM_MATCHES_PAGE_PATH = PROJECT_DIR / "web" / "templates" / "team_matches.html"
 TEAM_SQUAD_PAGE_PATH = PROJECT_DIR / "web" / "templates" / "team_squad.html"
-FLAGS_DIR = PROJECT_DIR / "SoccerDB" / "Country_flags"
-RED_CARD_IMAGE_PATH = PROJECT_DIR / "SoccerDB" / "red_card.png"
+FLAGS_DIR = PROJECT_DIR / "SoccerDB" / "assets" / "Country_flags"
+RED_CARD_IMAGE_PATH = PROJECT_DIR / "SoccerDB" / "assets" / "red_card.png"
 
 
 def database_connection() -> sqlite3.Connection:
@@ -697,7 +697,7 @@ def render_season_year_options(season_years: list[str], selected_year: str) -> s
 
 
 def render_flag(iso_alpha2: str) -> str:
-    """Return markup for a local flag PNG from SoccerDB/Country_flags.
+    """Return markup for a local flag PNG from SoccerDB/assets/Country_flags.
 
     File names are the Country table's isoAlpha2Code values (stored in
     capital letters) converted to lower case with a .png extension,
