@@ -4,9 +4,29 @@ Create SQLite database from soccer_schema.sql schema file.
 Database name: SoccerDB
 """
 
+import csv
 import sqlite3
 from pathlib import Path
 import shutil
+
+
+def load_country_iso_rows(project_dir: Path):
+    """Read country_codes_manual.csv before any database directory cleanup."""
+    csv_path = project_dir / "SoccerDB" / "country_codes_manual.csv"
+    if not csv_path.exists():
+        print(f"Warning: {csv_path} not found; skipping ISO code population")
+        return []
+    rows = []
+    with open(csv_path, newline="", encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            numeric_code = (row.get("isoNumeric") or "").strip()
+            rows.append((
+                int(numeric_code) if numeric_code else None,
+                (row.get("isoAlpha2") or "").strip() or None,
+                (row.get("isoAlpha3") or "").strip() or None,
+                int(row["countryId"]),
+            ))
+    return rows
 
 
 def create_database(db_name: str = "SoccerDB", schema_file: str = "soccer_schema.sql") -> None:
@@ -20,6 +40,7 @@ def create_database(db_name: str = "SoccerDB", schema_file: str = "soccer_schema
     project_dir = Path(__file__).resolve().parent
     db_path = project_dir / db_name / f"{db_name}.db"
     print("database path:",db_path)
+    iso_rows = load_country_iso_rows(project_dir)
 
     # Read the SQL schema file
     schema_path = Path(schema_file)
@@ -54,6 +75,14 @@ def create_database(db_name: str = "SoccerDB", schema_file: str = "soccer_schema
         )
         tables = [row[0] for row in cursor.fetchall()]
         print(f"Created {len(tables)} tables: {', '.join(tables)}")
+        if iso_rows:
+            conn.executemany(
+                'UPDATE "Country" SET isoNumericalCode = ?, isoAlpha2Code = ?, isoAlpha3Code = ? WHERE countryId = ?',
+                iso_rows,
+            )
+            conn.commit()
+            print(f"Populated ISO code columns for {len(iso_rows)} Country records from country_codes_manual.csv")
+
 
     finally:
         conn.close()

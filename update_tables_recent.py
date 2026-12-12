@@ -6,6 +6,7 @@ Uses updateId to determine which records to fetch.
 """
 
 import argparse
+import csv
 import sqlite3
 import mysql.connector
 from datetime import datetime, timedelta
@@ -58,6 +59,37 @@ def get_min_update_id(sql_query, db_path=None):
     finally:
         conn.close()
     return result[0] if result else None
+
+
+def populate_country_iso_codes(db_path):
+    """Populate Country ISO code columns from SoccerDB/country_codes_manual.csv."""
+    csv_path = Path(__file__).resolve().parent / "SoccerDB" / "country_codes_manual.csv"
+    conn = sqlite3.connect(db_path)
+    updates = []
+    try:
+        table_columns = {row[1] for row in conn.execute('PRAGMA table_info("Country")')}
+        missing = {"isoNumericalCode", "isoAlpha2Code", "isoAlpha3Code"} - table_columns
+        if missing:
+            print(f"Skipping ISO code population: Country table is missing column(s) "
+                  f"{', '.join(sorted(missing))}; recreate the database with the updated soccer_schema.sql")
+            return
+        with open(csv_path, newline="", encoding="utf-8-sig") as fh:
+            for row in csv.DictReader(fh):
+                numeric_code = (row.get("isoNumeric") or "").strip()
+                updates.append((
+                    int(numeric_code) if numeric_code else None,
+                    (row.get("isoAlpha2") or "").strip() or None,
+                    (row.get("isoAlpha3") or "").strip() or None,
+                    int(row["countryId"]),
+                ))
+        conn.executemany(
+            'UPDATE "Country" SET isoNumericalCode = ?, isoAlpha2Code = ?, isoAlpha3Code = ? WHERE countryId = ?',
+            updates,
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    print(f"Populated ISO code columns for {len(updates)} Country records from {csv_path.name}")
 
 
 def fetch_recent_data(query):
@@ -381,6 +413,8 @@ def _update_staging_database(staging_path):
             print(f"No new {table['name']} records found")
 
     print("\n" + "=" * 60)
+    populate_country_iso_codes(staging_path)
+
     print("Recent data loaded into staging database.")
     print("=" * 60)
 

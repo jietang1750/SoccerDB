@@ -3,6 +3,7 @@
 Update or insert data into SoccerDB SQLite database from MySQL excel4soccer.
 """
 
+import csv
 import sqlite3
 import mysql.connector
 import os
@@ -90,6 +91,37 @@ def upsert_data(table_name, batches, columns=None, db_path=None):
             close_batches()
 
 
+def populate_country_iso_codes(db_path):
+    """Populate Country ISO code columns from SoccerDB/country_codes_manual.csv."""
+    csv_path = Path(__file__).resolve().parent / "SoccerDB" / "country_codes_manual.csv"
+    conn = sqlite3.connect(db_path)
+    updates = []
+    try:
+        table_columns = {row[1] for row in conn.execute('PRAGMA table_info("Country")')}
+        missing = {"isoNumericalCode", "isoAlpha2Code", "isoAlpha3Code"} - table_columns
+        if missing:
+            print(f"Skipping ISO code population: Country table is missing column(s) "
+                  f"{', '.join(sorted(missing))}; recreate the database with the updated soccer_schema.sql")
+            return
+        with open(csv_path, newline="", encoding="utf-8-sig") as fh:
+            for row in csv.DictReader(fh):
+                numeric_code = (row.get("isoNumeric") or "").strip()
+                updates.append((
+                    int(numeric_code) if numeric_code else None,
+                    (row.get("isoAlpha2") or "").strip() or None,
+                    (row.get("isoAlpha3") or "").strip() or None,
+                    int(row["countryId"]),
+                ))
+        conn.executemany(
+            'UPDATE "Country" SET isoNumericalCode = ?, isoAlpha2Code = ?, isoAlpha3Code = ? WHERE countryId = ?',
+            updates,
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    print(f"Populated ISO code columns for {len(updates)} Country records from {csv_path.name}")
+
+
 def load_database(db_path):
     """Load all source data into a staging SQLite database."""
     # Update UpdateId table
@@ -124,6 +156,7 @@ def load_database(db_path):
     ]
     count = upsert_data("Country", data, columns, db_path=db_path)
     print(f"Fetched and imported {count} records into Country of the staging database")
+    populate_country_iso_codes(db_path)
 
     # Update Leagues table
     print("\nFetching Leagues data from MySQL...")

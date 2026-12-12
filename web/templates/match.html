@@ -37,6 +37,8 @@
     .scoreline .team-cell { display: flex; align-items: center; gap: 13px; min-width: 0; }
     .scoreline .team-cell.home-team { flex-direction: row-reverse; justify-content: flex-start; text-align: right; }
     .scoreline .team-cell.away-team { flex-direction: row; justify-content: flex-start; text-align: left; }
+    .team-link { display: block; color: inherit; text-decoration: none; border-radius: 12px; transition: background .15s ease; }
+    .team-link:hover { background: #f2f7f4; }
     .scoreline .team-name { font-size: clamp(17px, 2.6vw, 23px); }
     .team-mark { position: relative; display: grid; flex: 0 0 42px; place-items: center; width: 42px; height: 42px; overflow: hidden; border: 1px solid #e5ebe8; border-radius: 50%; background: #f0f5f2; color: #557166; font-size: 9px; font-weight: 800; }
     .team-mark img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px; background: white; object-fit: contain; }
@@ -47,6 +49,13 @@
     .goal-details .home-goals li { justify-content: flex-end; }
     .goal-details time { color: var(--green-dark); font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
     .goal-details .away-goals { text-align: left; }
+    .red-card-details { display: grid; grid-template-columns: minmax(0, 1fr) 130px minmax(0, 1fr); gap: 18px; max-width: 850px; margin: 10px auto 0; }
+    .red-card-details ul { display: grid; align-content: start; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .red-card-details li { display: flex; justify-content: flex-start; align-items: center; gap: 6px; color: #475a51; font-size: 11px; line-height: 1.4; }
+    .red-card-details .home-cards li { justify-content: flex-end; }
+    .red-card-details time { color: var(--green-dark); font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
+    .red-card-details .away-cards { text-align: left; }
+    .red-card-image { width: 15px; height: 15px; object-fit: contain; display: inline-block; flex: 0 0 auto; }
     .match-status { display: flex; justify-content: center; margin-top: 18px; }
     .status { display: inline-flex; padding: 6px 10px; border-radius: 999px; background: #edf1ef; color: #596861; font-size: 11px; font-weight: 750; }
     .status.live { background: var(--amber); color: #8b5b00; }
@@ -85,6 +94,8 @@
     .player-row { min-height: 41px; padding: 8px 14px; border-top: 1px solid #f0f3f1; font-size: 11px; }
     .jersey { color: #63756b; font-size: 10px; font-variant-numeric: tabular-nums; font-weight: 750; }
     .player-name { font-weight: 700; }
+    .player-link { color: var(--green-dark); text-decoration: none; }
+    .player-link:hover { text-decoration: underline; }
     .player-position, .player-note { color: #839089; font-size: 10px; }
     .player-role { padding: 4px 6px; border-radius: 6px; font-size: 9px; font-weight: 750; text-align: center; }
     .player-role.starter { background: var(--mint); color: var(--green-dark); }
@@ -128,6 +139,8 @@
       .hero-score { font-size: 23px; }
       .goal-details { grid-template-columns: minmax(0, 1fr) 78px minmax(0, 1fr); gap: 7px; }
       .goal-details li { font-size: 10px; }
+      .red-card-details { grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr); gap: 7px; }
+      .red-card-details li { font-size: 10px; }
       .squad-grid { grid-template-columns: 1fr; }
       .team-stat-head, .team-stat-row { grid-template-columns: minmax(92px, 1fr) repeat(2, minmax(0, .9fr)); gap: 6px; padding-left: 10px; padding-right: 10px; }
       .team-stat-head .team-name { font-size: 14px; }
@@ -159,6 +172,7 @@
         $away_team
       </div>
       $goal_details
+      $red_card_details
       <div class="match-status"><span class="status $status_tone">$status</span></div>
       <div class="match-facts">
         <div class="fact">Venue: <strong>$venue</strong></div>

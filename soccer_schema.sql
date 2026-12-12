@@ -25,6 +25,9 @@ CREATE TABLE IF NOT EXISTS "Country" (
     continent VARCHAR(128),
     federation VARCHAR(128),
     isFIFA INTEGER,
+    isoNumericalCode INT,
+    isoAlpha2Code VARCHAR(128),
+    isoAlpha3Code VARCHAR(128),
     updateId INT,
     FOREIGN KEY (updateId) REFERENCES "UpdateId"(updateId)
 );

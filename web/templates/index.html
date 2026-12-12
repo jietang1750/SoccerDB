@@ -96,6 +96,10 @@
       .live-db { font-size: 0; }
       .live-dot { font-size: initial; }
     }
+    .search-wrap { margin: 16px 0 6px; }
+    .team-search { width: 100%; max-width: 360px; height: 43px; padding: 0 14px; border: 1px solid #ccd8d3; border-radius: 9px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; }
+    .team-search:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px #147a5422; }
+    .search-empty { margin: 12px 0; color: var(--muted); font-size: 13px; }
   </style>
 </head>
 <body>
@@ -116,13 +120,12 @@
       <form class="filter-form" action="/" method="get">
         <div class="filter-field">
           <label for="match-date">Match date</label>
-          <input id="match-date" name="date" type="date" value="$selected_date" required>
+          <input id="match-date" name="date" type="date" value="$selected_date" required onchange="this.form.submit()">
         </div>
         <div class="filter-field">
           <label for="league-filter">League</label>
-          <select id="league-filter" name="league">$league_options</select>
+          <select id="league-filter" name="league" onchange="this.form.submit()">$league_options</select>
         </div>
-        <button class="primary" type="submit">Show matches</button>
         <nav class="date-nav" aria-label="Change date">
           <a class="day-link" href="/?date=$previous_date&amp;league=$selected_league" aria-label="Previous day">← Previous</a>
           <a class="day-link today" href="/?date=$today_date&amp;league=$selected_league">Today</a>
@@ -137,10 +140,43 @@
         <div><h2>$date_label</h2><p>Match date and time · all competitions</p></div>
         <span class="count">$match_count matches</span>
       </div>
+      <div class="search-wrap">
+        <input id="team-search" class="team-search" type="search" placeholder="Search team or league..." aria-label="Filter matches by team or league" autocomplete="off">
+      </div>
+      <p class="search-empty" id="search-empty" hidden>No matches found for your search.</p>
       <div class="match-list">$match_rows</div>
     </section>
   </main>
 
   <footer><div class="footer-inner"><span>SoccerDB Matchday</span><span>Match data is read directly from SoccerDB.db</span></div></footer>
+  <script>
+    (function () {
+      var input = document.getElementById("team-search");
+      var list = document.querySelector(".match-list");
+      var count = document.querySelector(".results-head .count");
+      var empty = document.getElementById("search-empty");
+      if (!input || !list) { return; }
+      var cards = Array.prototype.slice.call(list.querySelectorAll(".match-card"));
+      var total = cards.length;
+      function filter() {
+        var q = input.value.trim().toLowerCase();
+        var visible = 0;
+        for (var i = 0; i < cards.length; i++) {
+          var card = cards[i];
+          var targets = card.querySelectorAll(".team-name, .competition");
+          var hit = false;
+          for (var j = 0; j < targets.length; j++) {
+            if (targets[j].textContent.trim().toLowerCase().indexOf(q) !== -1) { hit = true; break; }
+          }
+          var show = q === "" || hit;
+          card.style.display = show ? "" : "none";
+          if (show) { visible++; }
+        }
+        if (count) { count.textContent = visible + (visible === 1 ? " match" : " matches"); }
+        if (empty) { empty.hidden = !(q !== "" && visible === 0 && total > 0); }
+      }
+      input.addEventListener("input", filter);
+    })();
+  </script>
 </body>
 </html>
