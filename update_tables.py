@@ -14,7 +14,7 @@ import tempfile
 def get_mysql_connection():
     """Establish connection to MySQL database."""
     return mysql.connector.connect(
-        option_files=str(Path.home() / ".my.cnf"),
+        option_files=str(Path(__file__).resolve().parent / ".my.cnf"),
         option_groups=["client"],
     )
 
