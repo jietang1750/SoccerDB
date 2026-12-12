@@ -7,11 +7,10 @@ Database name: SoccerDB
 import csv
 import sqlite3
 from pathlib import Path
-import shutil
 
 
 def load_country_iso_rows(project_dir: Path):
-    """Read country_codes_manual.csv before any database directory cleanup."""
+    """Read country_codes_manual.csv before the database is rebuilt."""
     csv_path = project_dir / "SoccerDB" / "country_codes_manual.csv"
     if not csv_path.exists():
         print(f"Warning: {csv_path} not found; skipping ISO code population")
@@ -52,11 +51,11 @@ def create_database(db_name: str = "SoccerDB", schema_file: str = "soccer_schema
     with open(schema_path, "r") as f:
         sql_script = f.read()
 
-    # Check if database exists and delete it if so
+    # Delete only the database file, leaving all other files in the directory intact
     db_dir = db_path.parent
-    if db_dir.exists():
-        shutil.rmtree(db_dir)
-        print(f"Deleted existing database directory: {db_dir}")
+    if db_path.exists():
+        db_path.unlink()
+        print(f"Deleted existing database: {db_path}")
 
     # Create database directory
     db_dir.mkdir(exist_ok=True)
