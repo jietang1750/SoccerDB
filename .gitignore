@@ -1,0 +1,22 @@
+# Python artifacts
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
+
+# Database credentials - never commit
+.my.cnf
+
+# SQLite sidecar and staging files
+*.db-wal
+*.db-shm
+*.db-journal
+.SoccerDB-*.staging.db
+
+# IDE / tooling
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
